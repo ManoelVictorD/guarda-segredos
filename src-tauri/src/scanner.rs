@@ -50,7 +50,7 @@ pub enum FindingStatus {
 /// O campo `secret` existe só em memória para a correção em 1 clique e
 /// para a verificação ao vivo. Ele é excluído da serialização: nenhuma
 /// resposta Tauri, nenhum log e nenhum relatório exportado o contém.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Clone, Serialize)]
 pub struct Finding {
     /// `arquivo:linha:regra` — estável entre varreduras do mesmo conteúdo.
     pub id: String,
@@ -103,6 +103,31 @@ impl Finding {
             commit,
             secret: secret.to_string(),
         }
+    }
+}
+
+/// `Debug` manual: o campo `secret` nunca aparece nem em saída de
+/// depuração — `#[derive(Debug)]` imprimiria o segredo inteiro em qualquer
+/// `println!("{:?}", finding)` ou mensagem de falha de teste. O que é
+/// impresso é o trecho mascarado (que já é o que a UI mostra).
+impl std::fmt::Debug for Finding {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Finding")
+            .field("id", &self.id)
+            .field("file", &self.file)
+            .field("line", &self.line)
+            .field("column", &self.column)
+            .field("rule_id", &self.rule_id)
+            .field("rule_name", &self.rule_name)
+            .field("provider", &self.provider)
+            .field("masked", &self.masked)
+            .field("severity", &self.severity)
+            .field("live", &self.live)
+            .field("status", &self.status)
+            .field("ignore_reason", &self.ignore_reason)
+            .field("commit", &self.commit)
+            .field("secret", &"<redacted>")
+            .finish()
     }
 }
 
@@ -394,6 +419,20 @@ mod tests {
         );
         assert!(json.contains("sk_l"));
         assert!(json.contains("masked"));
+    }
+
+    #[test]
+    fn debug_output_never_contains_the_secret() {
+        let secret = format!("sk_live_{}", "a".repeat(24));
+        let line = format!("const key = \"{secret}\";");
+        let findings = scan_line(Path::new("config.js"), 1, &line, None);
+        assert_eq!(findings.len(), 1);
+        let debug = format!("{:?}", findings[0]);
+        assert!(
+            !debug.contains(&secret),
+            "o segredo vazou na saída Debug: {debug}"
+        );
+        assert!(debug.contains("<redacted>"));
     }
 
     #[test]
