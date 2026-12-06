@@ -61,8 +61,7 @@ fn scan_history(
     state: State<AppState>,
 ) -> Result<Vec<Finding>, String> {
     let max = max_commits.unwrap_or(500).min(MAX_HISTORY_COMMITS);
-    let findings = scanner::scan_history(Path::new(&path), max)
-        .map_err(|e| e.to_string())?;
+    let findings = scanner::scan_history(Path::new(&path), max).map_err(|e| e.to_string())?;
     Ok(remember(&state, &path, findings))
 }
 
