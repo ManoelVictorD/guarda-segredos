@@ -113,6 +113,18 @@ Veja o roadmap em [`docs/architecture.md`](docs/architecture.md).
 | Testes | `cargo test` + Vitest |
 | CI | GitHub Actions (ubuntu/windows/macos) + `cargo audit` + Trivy + Gitleaks |
 
+## Próximos passos / Roadmap (v2+)
+
+A v1 é a versão recomendada; as expansões abaixo já estão definidas e documentadas (sem promessa de prazo):
+
+- **Verificação ao vivo de mais provedores** — Stripe, AWS (`sts:GetCallerIdentity`), Slack (`auth.test`), cada uma atrás de consentimento explícito, como a do GitHub.
+- **Seletor de pasta nativo** (plugin `dialog` do Tauri) em vez de digitar o caminho.
+- **Allowlist por projeto** (`.guarda-segredos.toml`): marcar falsos positivos conhecidos para não voltarem a aparecer.
+- **Varredura agendada / modo watch** (observar a pasta e alertar ao salvar arquivo com segredo).
+- **Relatório HTML** além do JSON, e exportação SARIF para integrar com outras ferramentas.
+
+Detalhes em [`docs/architecture.md`](docs/architecture.md).
+
 ## Licença
 
 MIT — veja [LICENSE](LICENSE).

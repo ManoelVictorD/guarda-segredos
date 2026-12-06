@@ -13,6 +13,7 @@ on:
 permissions:
   contents: read
   security-events: write # Trivy SARIF
+  checks: write # audit-check cria um check run com o resultado do cargo audit
 
 jobs:
   test:
@@ -23,7 +24,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # histórico completo para o Gitleaks
 
@@ -77,7 +78,7 @@ jobs:
     name: Auditoria de dependências
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Setup Rust estável
         uses: dtolnay/rust-toolchain@stable
@@ -86,6 +87,8 @@ jobs:
         uses: rustsec/audit-check@v2.0.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          # O Cargo.toml/Cargo.lock vivem em src-tauri/, não na raiz.
+          working-directory: src-tauri
 
       - name: Setup Node.js 20
         uses: actions/setup-node@v4
@@ -99,7 +102,7 @@ jobs:
     name: Gitleaks (histórico completo)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # Os fixtures de teste contêm segredos FALSOS e estão na allowlist
@@ -113,10 +116,10 @@ jobs:
     name: Trivy (arquivos + lockfiles)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Trivy fs scan (CRITICAL/HIGH bloqueiam)
-        uses: aquasecurity/trivy-action@0.24.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -133,7 +136,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Instalar dependências do sistema (Linux)
         if: runner.os == 'Linux'
@@ -167,3 +170,18 @@ jobs:
           name: instaladores-${{ matrix.os }}
           path: src-tauri/target/release/bundle/
           if-no-files-found: error
+
+  semgrep:
+    name: Semgrep (SAST)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Instalar Semgrep
+        run: pipx install semgrep==1.188.0 || pip install --break-system-packages semgrep==1.188.0
+      - name: Semgrep — varredura SAST (ERROR bloqueia)
+        run: semgrep scan --config auto --severity ERROR --error --sarif --output semgrep.sarif --exclude node_modules --exclude dist --exclude package-lock.json --exclude target --exclude .pio --exclude coverage
+      - name: Enviar SARIF ao code scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: semgrep.sarif

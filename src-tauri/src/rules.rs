@@ -451,8 +451,11 @@ mod tests {
 
     #[test]
     fn generic_api_key_matches_long_assignment_only() {
+        // Fixtures FALSAS de propósito: testam o detector de segredos.
+        // Não são segredos reais (também estão na allowlist do .gitleaks.toml).
         assert!(matches(
             "generic-api-key",
+            // nosemgrep: detected-generic-api-key
             r#"api_key = "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4""#
         ));
         assert!(matches(
@@ -465,6 +468,7 @@ mod tests {
         // Sem aspas não casa.
         assert!(!matches(
             "generic-api-key",
+            // nosemgrep: detected-generic-api-key
             "api_key = a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4"
         ));
     }
