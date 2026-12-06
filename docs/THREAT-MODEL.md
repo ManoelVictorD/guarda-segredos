@@ -106,7 +106,7 @@
 
 | Camada | O que foi feito | Evidência |
 |---|---|---|
-| CSP no webview | `tauri.conf.json` + `index.html` com `object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'` (além do `default-src 'self'` que já existia) | commit 166185d; CI verde |
+| CSP no webview | `tauri.conf.json` + `index.html` com `object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'` (além do `default-src 'self'` que já existia). Justificativa registrada (D1): `style-src 'unsafe-inline'` é necessário para os estilos inline do Vite/React no build de produção; `script-src` segue `'self'`, sem `unsafe-inline`/`unsafe-eval` | commit 166185d; CI verde |
 | IPC: teto de commits | `scan_history` limita `max_commits` a 5000 no lado Rust | commit 166185d; CI verde |
 | Debug sem segredo | `Finding` tem `Debug` manual que imprime `<redacted>` no lugar do segredo (o `derive(Debug)` imprimiria o valor inteiro); teste `debug_output_never_contains_the_secret` | commit 166185d; CI verde |
 | Correção restrita ao escopo | `fix_finding` recusa reescrever arquivo fora da pasta escaneada (compara caminhos canônicos — resolve symlinks); teste `fix_refuses_file_outside_scan_root` | commit 166185d; CI verde |
