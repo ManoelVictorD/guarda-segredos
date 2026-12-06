@@ -10,21 +10,22 @@ on:
   pull_request:
     branches: [main]
 
-permissions:
-  contents: read
-  security-events: write # Trivy SARIF
-  checks: write # audit-check cria um check run com o resultado do cargo audit
+# Permissões mínimas por job (nada de permissão ampla no topo): cada job
+# declara só o que usa. `security-events: write` só onde há upload de SARIF
+# ao code scanning; `checks: write` só onde o cargo audit cria check run.
 
 jobs:
   test:
     name: Testes + lint (${{ matrix.os }})
+    permissions:
+      contents: read
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # histórico completo para o Gitleaks
 
@@ -35,7 +36,7 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
 
       - name: Setup Node.js 20
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: npm
@@ -76,9 +77,12 @@ jobs:
 
   audit:
     name: Auditoria de dependências
+    permissions:
+      contents: read
+      checks: write # audit-check cria um check run com o resultado do cargo audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Setup Rust estável
         uses: dtolnay/rust-toolchain@stable
@@ -91,7 +95,7 @@ jobs:
           working-directory: src-tauri
 
       - name: Setup Node.js 20
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 20
 
@@ -100,9 +104,11 @@ jobs:
 
   gitleaks:
     name: Gitleaks (histórico completo)
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # Os fixtures de teste contêm segredos FALSOS e estão na allowlist
@@ -114,9 +120,11 @@ jobs:
 
   trivy:
     name: Trivy (arquivos + lockfiles)
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Trivy fs scan (CRITICAL/HIGH bloqueiam)
         uses: aquasecurity/trivy-action@v0.36.0
@@ -129,6 +137,8 @@ jobs:
 
   build:
     name: Build Tauri + instaladores (${{ matrix.os }})
+    permissions:
+      contents: read
     needs: test
     runs-on: ${{ matrix.os }}
     strategy:
@@ -136,7 +146,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Instalar dependências do sistema (Linux)
         if: runner.os == 'Linux'
@@ -145,7 +155,7 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
 
       - name: Setup Node.js 20
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: npm
@@ -165,8 +175,48 @@ jobs:
         run: npm run tauri -- build
 
       - name: Upload dos instaladores
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: instaladores-${{ matrix.os }}
           path: src-tauri/target/release/bundle/
           if-no-files-found: error
+
+  semgrep:
+    name: Semgrep (SAST)
+    permissions:
+      contents: read
+      security-events: write # upload do SARIF ao code scanning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Instalar Semgrep
+        run: pipx install semgrep==1.188.0 || pip install --break-system-packages semgrep==1.188.0
+      - name: Semgrep — varredura SAST (ERROR bloqueia)
+        run: semgrep scan --config auto --severity ERROR --error --sarif --output semgrep.sarif --exclude node_modules --exclude dist --exclude package-lock.json --exclude target --exclude .pio --exclude coverage
+      - name: Enviar SARIF ao code scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: semgrep.sarif
+
+  codeql:
+    name: CodeQL (security-extended)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+      # Queries estendidas (security-extended): cobre mais regras que o
+      # conjunto padrão. Só JavaScript/TypeScript — o CodeQL não analisa
+      # Rust; o lado Rust é coberto por Clippy + Semgrep.
+      - name: Inicializar CodeQL (queries estendidas)
+        uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      # JS/TS não precisa de build para a análise (só linguagens
+      # compiladas precisam do autobuild) — sem passo de build aqui.
+      - name: Analisar com CodeQL
+        uses: github/codeql-action/analyze@v4

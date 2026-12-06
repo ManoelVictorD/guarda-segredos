@@ -48,14 +48,20 @@ fn scan_directory(path: String, state: State<AppState>) -> Result<Vec<Finding>, 
     Ok(remember(&state, &path, findings))
 }
 
+/// Limite de commits varridos no histórico por chamada IPC.
+/// Sem teto, o front-end (ou qualquer chamador do comando) poderia pedir
+/// `git log -p` ilimitado e travar a interface — o scanner já limita o
+/// padrão a 500 (ver `scanner.rs`); o teto aqui é a segunda barreira.
+const MAX_HISTORY_COMMITS: usize = 5000;
+
 #[tauri::command]
 fn scan_history(
     path: String,
     max_commits: Option<usize>,
     state: State<AppState>,
 ) -> Result<Vec<Finding>, String> {
-    let findings = scanner::scan_history(Path::new(&path), max_commits.unwrap_or(500))
-        .map_err(|e| e.to_string())?;
+    let max = max_commits.unwrap_or(500).min(MAX_HISTORY_COMMITS);
+    let findings = scanner::scan_history(Path::new(&path), max).map_err(|e| e.to_string())?;
     Ok(remember(&state, &path, findings))
 }
 

@@ -159,13 +159,30 @@ export default function App() {
   return (
     <main className="app">
       <header>
-        <h1>Guarda-Segredos</h1>
+        <div className="brand">
+          <span className="vault-mark" aria-hidden="true" />
+          <div>
+            <p className="eyebrow">Cofre // Terminal de varredura</p>
+            <h1>
+              Guarda<span className="h1-lime">-</span>Segredos
+            </h1>
+          </div>
+        </div>
         <p className="tagline">
           Pegue a chave vazada <strong>antes</strong> do push — não depois.
         </p>
+        <ul className="chips" aria-label="Garantias">
+          <li className="chip chip-secure">100% local</li>
+          <li className="chip">Nada sai da sua máquina</li>
+          <li className="chip">Segredos sempre mascarados</li>
+        </ul>
       </header>
 
       <section className="scan-box" aria-label="Varredura">
+        <div className="panel-head">
+          <h2>› Varredura</h2>
+          <span className="panel-meta">local · sem rede</span>
+        </div>
         <label htmlFor="path">Pasta do projeto</label>
         <input
           id="path"
@@ -176,19 +193,27 @@ export default function App() {
           spellCheck={false}
         />
         <div className="buttons">
-          <button type="button" disabled={scanning} onClick={() => void runScan(false)}>
+          <button type="button" className="btn" disabled={scanning} onClick={() => void runScan(false)}>
             {scanning ? "Escaneando…" : "Escanear pasta"}
           </button>
-          <button type="button" disabled={scanning} onClick={() => void runScan(true)}>
+          <button type="button" className="btn" disabled={scanning} onClick={() => void runScan(true)}>
             Escanear histórico Git
           </button>
-          <button type="button" onClick={() => void installHook()}>
+          <button type="button" className="btn btn-ghost" onClick={() => void installHook()}>
             Instalar hook de pre-commit
           </button>
-          <button type="button" onClick={() => void exportReport()} disabled={findings.length === 0}>
+          <button type="button" className="btn btn-ghost" onClick={() => void exportReport()} disabled={findings.length === 0}>
             Exportar relatório (JSON)
           </button>
         </div>
+        <p className="term-line" aria-live="polite">
+          {scanning
+            ? `escaneando ${path.trim() || "…"}`
+            : findings.length > 0
+              ? `varredura concluída — ${findings.length} achado(s)`
+              : "aguardando pasta — digite o caminho e escaneie"}
+          <span className="cursor" aria-hidden="true" />
+        </p>
         <p className="hint">
           A varredura respeita o <code>.gitignore</code> e pula <code>target/</code>,{" "}
           <code>node_modules/</code> e arquivos binários. O histórico Git é varrido
@@ -205,6 +230,10 @@ export default function App() {
       {message && <p className="alert alert-ok" role="status">{message}</p>}
 
       <section className="ignore-box" aria-label="Ignorar com justificativa">
+        <div className="panel-head">
+          <h2>› Ignorar com justificativa</h2>
+          <span className="panel-meta">registrado</span>
+        </div>
         <label htmlFor="ignore-reason">Por que ignorar? (justificativa registrada)</label>
         <input
           id="ignore-reason"
@@ -219,6 +248,7 @@ export default function App() {
       <FindingsTable findings={findings} busyId={busyId} onVerify={(f) => void verify(f)} onFix={(f) => void fix(f)} onIgnore={(f) => void ignore(f)} />
 
       <footer>
+        <span className="foot-label">◆ Segurança</span>
         <p>
           Segurança: o segredo nunca aparece inteiro nesta tela, em logs ou no
           relatório exportado — só prefixo e sufixo. A correção faz backup{" "}
