@@ -115,7 +115,7 @@
 | Permissões mínimas | CI sem permissões no topo; cada job declara só o que usa (`checks: write` só no audit, `security-events: write` só onde há SARIF) | commit e075acb; CI verde |
 | Branch protection | `main` com status checks obrigatórios (strict, 11 jobs), sem force-push/deleção; `enforce_admins: false` (o fluxo de push via API continua) e sem exigência de PR | verificado via API 2026-12-06; probe: este commit, empurrado via API depois de ativar a proteção |
 | Secret scanning | `secret_scanning` + push protection habilitados; padrões não-provedor e validity checks: a API aceita o PATCH (200) mas NÃO aplica — precisam de toggle na UI (ou plano pago) | tentativa registrada 2026-12-06 |
-| Scorecard | API pública do OSSF retorna 404 — o repo ainda não está no conjunto escaneado; sem workflow de Scorecard (publicar SARIF criaria alertas novos sem necessidade) | consulta 2026-12-06 |
+| Scorecard (`publish_results: true` — NÃO ATIVAR) | Decisão 2026-12-06: o Scorecard fica SÓ como artefato (sem publicar SARIF no code scanning). Motivo: publicar os resultados criaria alertas novos no code scanning sem necessidade, e a API pública do OSSF retorna 404 — o repo ainda não está no conjunto escaneado. Não adicionar workflow de Scorecard com `publish_results: true`. | decisão 2026-12-06 |
 | Advisories corrigidos | vitest 4.1.8→4.1.12, minimatch, typescript-eslint (PRs #12/#13) e Tauri 2.12.0→2.12.7 (PR #5); ações do CI atualizadas (checkout/setup-node/upload-artifact v7, PRs #2/#3/#4). Dependabot: 6 alertas abertos → 1 (só o glib, ver exceção E1) | merges 8a245ae, b048a16, c970c54, 37e9720, d868175, b5e0370; CI verde |
 
 ## Exceções registradas (baseline §5)
