@@ -71,6 +71,12 @@
 - Dependabot (npm + cargo + GitHub Actions), `cargo audit` no CI,
   `npm audit --audit-level=high`, Trivy (CRITICAL/HIGH bloqueiam),
   Gitleaks com histórico completo no CI.
+- CodeQL com queries `security-extended` (JS/TS) no CI, além do Semgrep;
+  dependency review em todo PR (HIGH/CRITICAL bloqueiam); permissões
+  mínimas por job no CI (nada de permissão ampla no topo).
+- Branch protection no `main`: status checks obrigatórios (strict, os 11
+  jobs do CI), sem force-push nem deleção de branch; sem exigência de PR
+  (o fluxo de push é direto via API — decisão registrada).
 - Lockfiles versionados (`Cargo.lock` + `package-lock.json`); Tauri pinado
   em 2.12.x; sem `latest` solto.
 
@@ -95,3 +101,35 @@
 5. **A verificação "morta" não significa "segura".** Uma chave revogada
    pode ter sido usada antes da revogação; e o histórico Git continua com
    o valor. O app orienta girar a chave e limpar o histórico.
+
+## Camadas adicionais — 2026-12-06 (além da baseline)
+
+| Camada | O que foi feito | Evidência |
+|---|---|---|
+| CSP no webview | `tauri.conf.json` + `index.html` com `object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'` (além do `default-src 'self'` que já existia) | commit 166185d; CI verde |
+| IPC: teto de commits | `scan_history` limita `max_commits` a 5000 no lado Rust | commit 166185d; CI verde |
+| Debug sem segredo | `Finding` tem `Debug` manual que imprime `<redacted>` no lugar do segredo (o `derive(Debug)` imprimiria o valor inteiro); teste `debug_output_never_contains_the_secret` | commit 166185d; CI verde |
+| Correção restrita ao escopo | `fix_finding` recusa reescrever arquivo fora da pasta escaneada (compara caminhos canônicos — resolve symlinks); teste `fix_refuses_file_outside_scan_root` | commit 166185d; CI verde |
+| Dependency review | workflow `.github/workflows/dependency-review.yml` — todo PR é verificado, HIGH/CRITICAL bloqueiam | commit 166185d; rodando nos PRs |
+| CodeQL estendido | job `codeql` no CI, queries `security-extended`, JS/TS | commit e075acb; CI verde, 0 alertas novos |
+| Permissões mínimas | CI sem permissões no topo; cada job declara só o que usa (`checks: write` só no audit, `security-events: write` só onde há SARIF) | commit e075acb; CI verde |
+| Branch protection | `main` com status checks obrigatórios (strict, 11 jobs), sem force-push/deleção; `enforce_admins: false` (o fluxo de push via API continua) e sem exigência de PR | verificado via API 2026-12-06; probe: este commit, empurrado via API depois de ativar a proteção |
+| Secret scanning | `secret_scanning` + push protection habilitados; padrões não-provedor e validity checks: a API aceita o PATCH (200) mas NÃO aplica — precisam de toggle na UI (ou plano pago) | tentativa registrada 2026-12-06 |
+| Scorecard | API pública do OSSF retorna 404 — o repo ainda não está no conjunto escaneado; sem workflow de Scorecard (publicar SARIF criaria alertas novos sem necessidade) | consulta 2026-12-06 |
+| Advisories corrigidos | vitest 4.1.8→4.1.12, minimatch, typescript-eslint (PRs #12/#13) e Tauri 2.12.0→2.12.7 (PR #5); ações do CI atualizadas (checkout/setup-node/upload-artifact v7, PRs #2/#3/#4). Dependabot: 6 alertas abertos → 1 (só o glib, ver exceção E1) | merges 8a245ae, b048a16, c970c54, 37e9720, d868175, b5e0370; CI verde |
+
+## Exceções registradas (baseline §5)
+
+### E1 — glib 0.18.5, GHSA-wrw7-89jp-8q8g / RUSTSEC-2024-0429 (medium)
+
+1. **Item:** `glib` 0.18.5 (transitivo, via stack GTK do Tauri) — "unsound" em
+   `glib::VariantStrIter` (alerta Dependabot #6, severidade medium).
+2. **Motivo:** a correção (glib 0.20.0) exige major do glib; o Tauri 2.12.7
+   ainda prende o glib 0.18.x — o Dependabot tentou atualizar e a PR não
+   avançou (conflito de versão). Não há como corrigir sem subir o Tauri.
+3. **Risco aceito:** o `cargo audit` classifica como aviso informativo
+   ("unsound"), não como vulnerabilidade contada — e o app nunca chama
+   `VariantStrIter`. Impacto prático no app: nulo.
+4. **Gatilho de revisita:** release do Tauri que suba o stack GTK para
+   glib 0.20, ou o Dependabot reabrir a PR do glib com CI verde.
+5. **Prazo máximo:** 2027-03-06.
