@@ -1,5 +1,5 @@
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 
 // Porta fixa do Tauri (devUrl em src-tauri/tauri.conf.json).
 export default defineConfig({
