@@ -17,10 +17,13 @@ export default function FindingsTable({
 }: Props) {
   if (findings.length === 0) {
     return (
-      <p className="empty">
-        Nenhum achado ainda. Escolha uma pasta e clique em “Escanear pasta” —
-        ou escaneie o histórico Git de um repositório.
-      </p>
+      <div className="empty" role="status">
+        <p className="empty-prompt">$ guarda-segredos --scan</p>
+        <p>
+          Nenhum achado ainda. Escolha uma pasta e clique em “Escanear pasta” —
+          ou escaneie o histórico Git de um repositório.
+        </p>
+      </div>
     );
   }
 
@@ -30,14 +33,16 @@ export default function FindingsTable({
     <section aria-label="Achados">
       <p className="summary">
         <strong>{findings.length}</strong> achado(s) —{" "}
-        <strong>{pending}</strong> pendente(s).
+        <strong className="pending-count">{pending}</strong> pendente(s).
       </p>
+      <div className="table-wrap">
       <table className="findings">
         <thead>
           <tr>
             <th>Arquivo</th>
             <th>Linha</th>
             <th>Tipo</th>
+            <th>Severidade</th>
             <th>Trecho (mascarado)</th>
             <th>Chave viva?</th>
             <th>Status</th>
@@ -49,7 +54,7 @@ export default function FindingsTable({
             const busy = busyId === f.id;
             const isHistory = f.commit !== null;
             return (
-              <tr key={f.id} className={f.status === "pending" ? "row-pending" : ""}>
+              <tr key={f.id} className={`${f.status === "pending" ? "row-pending " : ""}row-sev-${f.severity}`}>
                 <td className="file" title={f.file}>
                   {f.file}
                   {isHistory && f.commit && (
@@ -59,8 +64,13 @@ export default function FindingsTable({
                     </span>
                   )}
                 </td>
-                <td>{f.line}</td>
-                <td>{f.rule_name}</td>
+                <td className="mono-cell">{f.line}</td>
+                <td className="rule">{f.rule_name}</td>
+                <td>
+                  <span className={`sev sev-${f.severity}`}>
+                    {f.severity === "high" ? "▲ Alta" : "◆ Média"}
+                  </span>
+                </td>
                 {/* O segredo nunca aparece inteiro: só o mascarado. */}
                 <td>
                   <code>{f.masked}</code>
@@ -69,10 +79,13 @@ export default function FindingsTable({
                   <span className={`live live-${f.live}`}>{LIVE_LABEL[f.live]}</span>
                 </td>
                 <td>
-                  {f.status === "pending" && "Pendente"}
-                  {f.status === "fixed" && "Corrigido"}
-                  {f.status === "ignored" &&
-                    `Ignorado${f.ignore_reason ? ` — ${f.ignore_reason}` : ""}`}
+                  {f.status === "pending" && <span className="status-badge st-pending">○ Pendente</span>}
+                  {f.status === "fixed" && <span className="status-badge st-fixed">✓ Corrigido</span>}
+                  {f.status === "ignored" && (
+                    <span className="status-badge st-ignored">
+                      {`— Ignorado${f.ignore_reason ? ` — ${f.ignore_reason}` : ""}`}
+                    </span>
+                  )}
                 </td>
                 <td className="actions">
                   {f.status === "pending" && (
@@ -80,6 +93,7 @@ export default function FindingsTable({
                       {f.live !== "manual" && (
                         <button
                           type="button"
+                          className="btn btn-ghost btn-sm"
                           disabled={busy}
                           onClick={() => onVerify(f)}
                           title="Consulta o GitHub para saber se a chave ainda funciona. Só com o seu clique — nada é verificado sozinho."
@@ -90,6 +104,7 @@ export default function FindingsTable({
                       {!isHistory && (
                         <button
                           type="button"
+                          className="btn btn-sm"
                           disabled={busy}
                           onClick={() => onFix(f)}
                           title="Substitui o segredo por variável de ambiente (com backup .bak) e adiciona a entrada no .env.example."
@@ -99,6 +114,7 @@ export default function FindingsTable({
                       )}
                       <button
                         type="button"
+                        className="btn btn-ghost btn-sm"
                         disabled={busy}
                         onClick={() => onIgnore(f)}
                         title="Marca como ignorado e registra a justificativa."
@@ -119,6 +135,7 @@ export default function FindingsTable({
           })}
         </tbody>
       </table>
+      </div>
     </section>
   );
 }
