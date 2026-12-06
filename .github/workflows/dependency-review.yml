@@ -1,0 +1,24 @@
+# Dependency review — bloqueia PR que introduz dependência com
+# vulnerabilidade HIGH/CRITICAL conhecida (npm + cargo).
+# Só roda em pull_request: a action compara o diff de dependências do PR
+# com o banco de advisories. Não substitui o `npm audit` / `cargo audit`
+# do CI (que varrem o lockfile inteiro); é a barreira no momento do PR.
+name: Dependency Review
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Dependency review (HIGH/CRITICAL bloqueiam)
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high

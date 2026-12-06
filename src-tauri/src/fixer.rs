@@ -96,6 +96,22 @@ pub fn fix_finding(finding: &Finding, scan_root: &Path) -> Result<FixReport, Str
     if finding.secret.is_empty() {
         return Err("não há segredo em memória para corrigir (re-escaneie a pasta).".to_string());
     }
+    // A correção só reescreve arquivos dentro da pasta escaneada: um
+    // symlink dentro da pasta apontando para fora (ex.: ~/.aws/credentials)
+    // faria a correção reescrever um arquivo fora do escopo do scan.
+    // `canonicalize` resolve symlinks nos dois lados antes de comparar.
+    let root_canonical = scan_root
+        .canonicalize()
+        .map_err(|e| format!("não consegui resolver a pasta escaneada: {e}"))?;
+    let file_canonical = path
+        .canonicalize()
+        .map_err(|e| format!("não consegui resolver {}: {e}", path.to_string_lossy()))?;
+    if !file_canonical.starts_with(&root_canonical) {
+        return Err(format!(
+            "o arquivo {} está fora da pasta escaneada — a correção só reescreve arquivos dentro dela.",
+            path.to_string_lossy()
+        ));
+    }
     let original = std::fs::read_to_string(path)
         .map_err(|e| format!("não consegui ler {}: {e}", path.to_string_lossy()))?;
     if !original.contains(&finding.secret) {
@@ -322,6 +338,23 @@ mod tests {
         assert!(err.contains(".env"));
         // O arquivo não foi tocado nem recebeu backup.
         assert!(!dir.path().join(".env.bak").exists());
+    }
+
+    #[test]
+    fn fix_refuses_file_outside_scan_root() {
+        // Achado cujo arquivo vive fora da pasta escaneada (ex.: alvo de
+        // symlink): a correção recusa e não toca no arquivo.
+        let dir = TempDir::new().unwrap();
+        let outside = TempDir::new().unwrap();
+        let file = outside.path().join("config.js");
+        let secret = fake_ghp();
+        std::fs::write(&file, format!("const token = \"{secret}\";\n")).unwrap();
+        let finding = fake_finding(&file, &secret, "github-pat");
+        let err = fix_finding(&finding, dir.path()).unwrap_err();
+        assert!(err.contains("fora da pasta escaneada"));
+        // O arquivo fora do escopo não foi tocado nem recebeu backup.
+        assert!(std::fs::read_to_string(&file).unwrap().contains(&secret));
+        assert!(!outside.path().join("config.js.bak").exists());
     }
 
     #[test]
