@@ -13,6 +13,7 @@ on:
 permissions:
   contents: read
   security-events: write # Trivy SARIF
+  checks: write # audit-check cria um check run com o resultado do cargo audit
 
 jobs:
   test:
@@ -118,7 +119,7 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Trivy fs scan (CRITICAL/HIGH bloqueiam)
-        uses: aquasecurity/trivy-action@0.24.0
+        uses: aquasecurity/trivy-action@0.36.0
         with:
           scan-type: fs
           scan-ref: .
