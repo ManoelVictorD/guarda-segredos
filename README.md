@@ -58,6 +58,8 @@ Para o instalador da sua plataforma:
 npm run tauri build      # gera .deb/.AppImage (Linux), .msi (Windows) ou .dmg (macOS)
 ```
 
+> **Instaladores sem assinatura:** os instaladores (.msi, .dmg, .deb, .rpm, .AppImage) não são assinados digitalmente, porque os certificados de assinatura de código (Windows/macOS) são pagos. Ao instalar, o sistema pode mostrar um aviso de "editor desconhecido" — a instalação funciona normalmente. Para garantir a procedência, baixe os instaladores somente da [Release oficial no GitHub](https://github.com/ManoelVictorD/guarda-segredos/releases).
+
 Só o scanner, sem interface (é o que o hook de pre-commit usa):
 
 ```bash
