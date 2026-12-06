@@ -1,0 +1,29 @@
+# Dependências e artefatos de build
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+
+# Rust
+**/*.rs.bk
+# Cargo.lock e package-lock.json SÃO versionados (build reproduzível).
+
+# Arquivos de ambiente e segredos (nunca commitar)
+.env
+.env.local
+.env.*.local
+
+# Backups criados pela correção em 1 clique
+*.bak
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Artefatos de build do TypeScript
+*.tsbuildinfo

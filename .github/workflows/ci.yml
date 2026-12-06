@@ -1,0 +1,169 @@
+# CI do guarda-segredos — lint + testes + build nos 3 SOs + segurança.
+#
+# Matriz: ubuntu / windows / macos. O app é desktop (Tauri), então o build
+# nativo roda em cada SO e gera os instaladores (.deb/.msi/.dmg).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write # Trivy SARIF
+
+jobs:
+  test:
+    name: Testes + lint (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # histórico completo para o Gitleaks
+
+      - name: Instalar dependências do sistema (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Rust estável
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Cache do Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Checar formatação (Rust)
+        run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
+
+      - name: Clippy (sem warnings)
+        run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+
+      - name: Testes Rust
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Instalar dependências (npm)
+        run: npm ci
+
+      - name: Lint (front-end)
+        run: npm run lint
+
+      - name: Checar tipos (front-end)
+        run: npx tsc -b --noEmit
+
+      - name: Testes front-end (Vitest)
+        run: npm test
+
+      - name: Build do front-end
+        run: npm run build
+
+  audit:
+    name: Auditoria de dependências
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Rust estável
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: cargo audit (RustSec)
+        uses: rustsec/audit-check@v2.0.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: npm audit (sem vulnerabilidades altas/críticas)
+        run: npm audit --audit-level=high
+
+  gitleaks:
+    name: Gitleaks (histórico completo)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      # Os fixtures de teste contêm segredos FALSOS e estão na allowlist
+      # do .gitleaks.toml — o resto do histórico não pode ter segredo.
+      - name: Gitleaks detect (todo o histórico)
+        uses: docker://zricethezav/gitleaks:v8.28.0
+        with:
+          args: detect --source /github/workspace --log-opts=--all --config /github/workspace/.gitleaks.toml --verbose --exit-code 1
+
+  trivy:
+    name: Trivy (arquivos + lockfiles)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Trivy fs scan (CRITICAL/HIGH bloqueiam)
+        uses: aquasecurity/trivy-action@0.24.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          format: table
+
+  build:
+    name: Build Tauri + instaladores (${{ matrix.os }})
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Instalar dependências do sistema (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Rust estável
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache do Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Instalar dependências (npm)
+        run: npm ci
+
+      - name: Build Tauri (instaladores .deb/.msi/.dmg)
+        run: npm run tauri -- build
+
+      - name: Upload dos instaladores
+        uses: actions/upload-artifact@v4
+        with:
+          name: instaladores-${{ matrix.os }}
+          path: src-tauri/target/release/bundle/
+          if-no-files-found: error

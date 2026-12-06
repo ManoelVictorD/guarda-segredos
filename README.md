@@ -74,10 +74,13 @@ npm run lint && npx tsc -b --noEmit              # lint + tipos
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 ```
 
-Os testes usam **segredos falsos, gerados só para teste** (ex.: `ghp_` +
-36 letras "a"). Nenhum valor real de credencial existe neste repositório —
-nem nos fixtures, nem nos testes. Por isso os fixtures estão na allowlist
-do `.gitleaks.toml`: o Gitleaks do CI não deve bloquear testes.
+Os testes usam **segredos falsos, gerados só para teste** — e gerados em
+tempo de execução (ex.: `"ghp_" + "a".repeat(36)`), nunca escritos inteiros
+em arquivo versionado. Nenhum valor real de credencial existe neste
+repositório — nem nos testes, nem nos docs. Os fixtures dos testes de
+integração são escritos em diretórios temporários durante o teste, nunca
+commitados: o GitHub bloqueia push com segredo aparente (secret scanning),
+mesmo que falso.
 
 ## Interface
 
