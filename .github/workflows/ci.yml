@@ -5,7 +5,8 @@
 # Actions fixadas por SHA (não por tag móvel): uma tag pode ser
 # reescrita; o SHA não. O Dependabot (github-actions) propõe a
 # atualização quando sai versão nova — o pin não congela para sempre.
-# A imagem do Gitleaks é pinada pelo digest SHA-256 (v8.28.0).
+# O Gitleaks roda via gitleaks-action v2 fixada por SHA, com o binário
+# pinado por versão (GITLEAKS_VERSION, no job gitleaks).
 name: CI
 
 on:
@@ -121,10 +122,16 @@ jobs:
           persist-credentials: false
       # Os fixtures de teste contêm segredos FALSOS e estão na allowlist
       # do .gitleaks.toml — o resto do histórico não pode ter segredo.
+      # A action é fixada por SHA (v2) e o binário do Gitleaks por versão
+      # (GITLEAKS_VERSION 8.28.0, a mesma usada antes via imagem Docker) —
+      # o formato docker:// não entra no actions.lock, então a action
+      # padrão (igual à dos outros repos do trilho) substitui a imagem.
       - name: Gitleaks detect (todo o histórico)
-        uses: docker://zricethezav/gitleaks@sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854 # v8.28.0
-        with:
-          args: detect --source /github/workspace --log-opts=--all --config /github/workspace/.gitleaks.toml --verbose --exit-code 1
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+          GITLEAKS_VERSION: 8.28.0
 
   trivy:
     name: Trivy (arquivos + lockfiles)
