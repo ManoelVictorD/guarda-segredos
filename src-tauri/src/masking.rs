@@ -21,8 +21,11 @@ pub fn mask_secret(secret: &str) -> String {
 /// Verifica que a saída mascarada não contém o segredo inteiro. Usado nos
 /// testes e como guarda antes de serializar qualquer achado.
 pub fn masked_hides_secret(secret: &str, masked: &str) -> bool {
-    if secret.len() <= 8 {
-        return !masked.contains(secret);
+    // Segredo vazio não tem o que vazar. (Sem este caso, o `contains("")`
+    // do Rust devolveria `true` e a guarda falharia para o segredo vazio —
+    // achado do teste adversário, A21, 2026-12-07.)
+    if secret.is_empty() {
+        return true;
     }
     !masked.contains(secret)
 }
