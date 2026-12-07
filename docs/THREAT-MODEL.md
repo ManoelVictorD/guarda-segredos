@@ -115,7 +115,7 @@
 | Permissões mínimas | CI sem permissões no topo; cada job declara só o que usa (`checks: write` só no audit, `security-events: write` só onde há SARIF) | commit e075acb; CI verde |
 | Branch protection | `main` com status checks obrigatórios (strict, 11 jobs), sem force-push/deleção; `enforce_admins: false` (o fluxo de push via API continua) e sem exigência de PR | verificado via API 2026-12-06; probe: este commit, empurrado via API depois de ativar a proteção |
 | Secret scanning | `secret_scanning` + push protection habilitados; padrões não-provedor e validity checks: a API aceita o PATCH (200) mas NÃO aplica — precisam de toggle na UI (ou plano pago) | tentativa registrada 2026-12-06 |
-| Scorecard (`publish_results: true` — NÃO ATIVAR) | Decisão 2026-12-06: o Scorecard fica SÓ como artefato (sem publicar SARIF no code scanning). Motivo: publicar os resultados criaria alertas novos no code scanning sem necessidade, e a API pública do OSSF retorna 404 — o repo ainda não está no conjunto escaneado. Não adicionar workflow de Scorecard com `publish_results: true`. | decisão 2026-12-06 |
+| Scorecard (`publish_results: true` — NÃO ATIVAR) | Decisão 2026-12-06: o Scorecard fica SÓ como artefato (sem publicar SARIF no code scanning). Motivo: publicar os resultados criaria alertas novos no code scanning sem necessidade, e a API pública do OSSF retorna 404 — o repo ainda não está no conjunto escaneado. Não adicionar workflow de Scorecard com `publish_results: true`. **Atualização 2026-12-07 (baseline v2.3, A18):** o workflow `.github/workflows/scorecard.yml` foi adicionado para medição, com `publish_results: false` e sem upload de SARIF — a proibição do `publish_results: true` continua valendo. | decisão 2026-12-06; workflow adicionado 2026-12-07 |
 | Advisories corrigidos | vitest 4.1.8→4.1.12, minimatch, typescript-eslint (PRs #12/#13) e Tauri 2.12.0→2.12.7 (PR #5); ações do CI atualizadas (checkout/setup-node/upload-artifact v7, PRs #2/#3/#4). Dependabot: 6 alertas abertos → 1 (só o glib, ver exceção E1) | merges 8a245ae, b048a16, c970c54, 37e9720, d868175, b5e0370; CI verde |
 
 ## Exceções registradas (baseline §5)
@@ -133,3 +133,46 @@
 4. **Gatilho de revisita:** release do Tauri que suba o stack GTK para
    glib 0.20, ou o Dependabot reabrir a PR do glib com CI verde.
 5. **Prazo máximo:** 2027-03-06.
+
+## Correção — baseline v2.3 (2026-12-07)
+
+- **A18 (Scorecard):** workflow `.github/workflows/scorecard.yml`
+  adicionado (modelo preco-certo, action `ossf/scorecard-action`
+  v2.4.2 fixada por SHA), com `publish_results: false` e sem upload de
+  SARIF — a decisão de 2026-12-06 contra o `publish_results: true`
+  continua valendo (ver a linha "Scorecard" na tabela acima).
+- **A34 (`actions.lock`):** lockfile gerado + job `lockfile` no CI
+  (`gh actions-lock --verify`); `zizmor` 1.33.1 no CI (job `zizmor`,
+  action `zizmorcore/zizmor-action` v0.9.2 fixada por SHA) e local — 0
+  achados após as correções (`persist-credentials: false` em todos os
+  checkouts, incluindo o do `dependency-review.yml`; cooldown de 7 dias
+  no Dependabot).
+- **A21 (teste adversário):** suíte front-end em
+  `tests/adversarial.test.ts` (7 vetores, vitest — executada localmente,
+  14/14 passam) + suíte Rust em `src-tauri/tests/adversarial.rs` (13
+  vetores) + `docs/TESTE-ADVERSARIO.md`. Limite documentado: segredo
+  quebrado em duas linhas escapa do scanner por linha. Os vetores Rust
+  não rodaram localmente (o sandbox não tem as libs GTK e o `apt-get`
+  falha por conflito do `libzstd1`); são validados pelo CI (`cargo test`
+  nos 3 SOs).
+- **A26 (plano de incidente):** já existia `docs/INCIDENT-RESPONSE.md`
+  — verificado, sem duplicar.
+- **A25 (SBOM):** já presente — job `sbom` no CI (Trivy CycloneDX,
+  artefato `sbom-cyclonedx`); verificado, sem duplicar.
+- **Node:** CI já usava Node 22; `engines` alinhado para `>=22.12` em
+  `package.json` + lockfile.
+- **Dependabot:** ignorado o major do `@eslint/js` (≥ 10) em
+  `.github/dependabot.yml` — o `@typescript-eslint` 8.x não suporta o
+  ESLint 10 (o PR #10 do Dependabot quebrava o Lint); revisitar quando
+  sair o `@typescript-eslint` compatível. Exceção E1 (glib) mantida —
+  `cargo update -p glib --precise 0.20.0` comprovadamente falha (gtk
+  v0.18.2 exige glib `^0.18`, preso pelo tauri `=2.12.7`); a API
+  vulnerável (`VariantStrIter`) não é usada no código.
+- **Semgrep — falsos positivos documentados (alertas #1 e #2):** os dois
+  alertas abertos do code scanning são fixtures FALSAS de propósito em
+  `src-tauri/src/rules.rs` (linhas 459 e 472), com comentário
+  `// nosemgrep` e na allowlist do `.gitleaks.toml` — testam o detector
+  de segredos e não são segredos reais. Não foram dispensados via API
+  (fora do escopo da correção).
+- **Testes:** front-end 7 → 14 (7 vetores adversários novos); Rust +13
+  vetores (validação pelo CI).
