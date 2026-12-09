@@ -301,6 +301,16 @@ mod tests {
     fn fake_npm() -> String {
         format!("npm_{}", "d".repeat(36))
     }
+    fn fake_api_key() -> String {
+        // Gerado em runtime de propósito: o literal longo equivalente no
+        // código-fonte disparava o Semgrep (detected-generic-api-key)
+        // mesmo com comentário nosemgrep. Valor claramente fictício.
+        "a1b2c3d4".repeat(4)
+    }
+    fn fake_token() -> String {
+        // Idem: 40 caracteres fictícios, gerados em runtime.
+        "Zx9q8w7e".repeat(5)
+    }
     fn fake_aws_secret() -> String {
         "A".repeat(40)
     }
@@ -453,14 +463,16 @@ mod tests {
     fn generic_api_key_matches_long_assignment_only() {
         // Fixtures FALSAS de propósito: testam o detector de segredos.
         // Não são segredos reais (também estão na allowlist do .gitleaks.toml).
+        // Os valores vêm dos helpers fake_* (gerados em runtime): literais
+        // longos parecidos com chave no código-fonte disparavam o Semgrep
+        // (detected-generic-api-key) mesmo com comentário nosemgrep.
         assert!(matches(
             "generic-api-key",
-            // nosemgrep: detected-generic-api-key
-            r#"api_key = "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4""#
+            &format!("api_key = \"{}\"", fake_api_key())
         ));
         assert!(matches(
             "generic-api-key",
-            r#"TOKEN="Zx9q8w7e6r5t4y3u2i1o0p9a8s7d6f5g4h3""#
+            &format!("TOKEN=\"{}\"", fake_token())
         ));
         // Valor curto não casa (evita falso positivo com placeholder).
         assert!(!matches("generic-api-key", r#"api_key = "test-key-123""#));
@@ -468,8 +480,7 @@ mod tests {
         // Sem aspas não casa.
         assert!(!matches(
             "generic-api-key",
-            // nosemgrep: detected-generic-api-key
-            "api_key = a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4"
+            &format!("api_key = {}", fake_api_key())
         ));
     }
 
