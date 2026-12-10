@@ -6,7 +6,7 @@
   },
   "description": "Pegue a chave vazada antes do push — escaneia pastas e histórico Git, verifica se a chave está viva e corrige em 1 clique. Desktop (Tauri).",
   "devDependencies": {
-    "@eslint/js": "9.39.2",
+    "@eslint/js": "9.39.5",
     "@tauri-apps/cli": "2.13.0",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.0",
