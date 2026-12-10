@@ -14,4 +14,8 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 guarda_segredos = { path = ".." }
 
+[[bin]]
+name = "fuzz_target"
+path = "fuzz_targets/fuzz_target.rs"
+
 [workspace]
