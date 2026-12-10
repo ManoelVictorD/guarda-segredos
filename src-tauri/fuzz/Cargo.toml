@@ -12,7 +12,9 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-guarda_segredos = { path = ".." }
+# O nome do pacote é "guarda-segredos" (com hífen); o lib target
+# é "guarda_segredos" (o `use guarda_segredos::...` no alvo continua válido).
+guarda-segredos = { path = ".." }
 
 [[bin]]
 name = "fuzz_target"
