@@ -1,0 +1,6 @@
+# seed do fuzz do scanner: texto comum de código-fonte, sem segredos
+# (nenhum segredo real ou com aparência de real — ver .gitleaks.toml).
+export const APP_NAME = "guarda-segredos";
+const tokenPrefix = "ghp_";
+function hello(name) { return "ola, " + name; }
+// linha longa com caracteres variados: aAbB 1234 !@#$ %^&* ()_+-=[]{};':",./<>?
