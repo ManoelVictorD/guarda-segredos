@@ -126,6 +126,16 @@ jobs:
       # (GITLEAKS_VERSION 8.28.0, a mesma usada antes via imagem Docker) —
       # o formato docker:// não entra no actions.lock, então a action
       # padrão (igual à dos outros repos do trilho) substitui a imagem.
+      - name: Trava A51 — validar config do Gitleaks
+        run: |
+          if [ -f .gitleaks.toml ]; then
+            if ! sed -n '/^\[extend\]/,/^\[/p' .gitleaks.toml | grep -q 'useDefault *= *true'; then
+              echo "::error::A51: .gitleaks.toml sem [extend] useDefault = true — a config anula a detecção do Gitleaks. Corrija o arquivo antes de subir."
+              exit 1
+            fi
+          fi
+          echo "A51: config do Gitleaks OK (regras padrão ativas)."
+
       - name: Gitleaks detect (todo o histórico)
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
         env:
