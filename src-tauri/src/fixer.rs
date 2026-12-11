@@ -1,11 +1,14 @@
 //! Correção em 1 clique + hook de pre-commit.
 //!
 //! A correção:
-//! 1. faz backup `<arquivo>.bak` antes de reescrever qualquer coisa;
-//! 2. substitui o literal do segredo por uma referência a variável de
+//! 1. garante `*.bak` no `.gitignore` ANTES de criar qualquer backup
+//!    (o backup contém o segredo em texto claro — sem isso, um `git add .`
+//!    commitaria o vazamento de volta);
+//! 2. faz backup `<arquivo>.bak` antes de reescrever qualquer coisa;
+//! 3. substitui o literal do segredo por uma referência a variável de
 //!    ambiente, conforme o tipo do arquivo;
-//! 3. garante a entrada `NOME=` no `.env.example` da pasta escaneada;
-//! 4. sugere a linha `.env` no `.gitignore`, se ainda não estiver lá.
+//! 4. garante a entrada `NOME=` no `.env.example` da pasta escaneada;
+//! 5. sugere a linha `.env` no `.gitignore`, se ainda não estiver lá.
 //!
 //! O que a correção NÃO faz: reescrever histórico Git, tocar em arquivo
 //! `.env` (o `.env` é para ser removido do Git, não reescrito) nem corrigir
@@ -25,6 +28,8 @@ pub struct FixReport {
     pub placeholder: String,
     /// Sugestão de `.gitignore`, quando o `.env` ainda não está ignorado.
     pub gitignore_suggestion: Option<String>,
+    /// Verdadeiro quando a correção adicionou `*.bak` ao `.gitignore`.
+    pub gitignore_bak_added: bool,
     pub message: String,
 }
 
@@ -122,6 +127,10 @@ pub fn fix_finding(finding: &Finding, scan_root: &Path) -> Result<FixReport, Str
         );
     }
     let backup = backup_path(path);
+    // O backup guarda o segredo em texto claro: o `.gitignore` tem que
+    // ignorar `*.bak` ANTES de o arquivo existir — se a escrita do
+    // .gitignore falhar, aborta sem criar o backup nem reescrever nada.
+    let gitignore_bak_added = ensure_gitignore_entry(scan_root, "*.bak")?;
     std::fs::copy(path, &backup).map_err(|e| {
         format!(
             "não consegui criar o backup {}: {e}",
@@ -142,12 +151,18 @@ pub fn fix_finding(finding: &Finding, scan_root: &Path) -> Result<FixReport, Str
         env_var: rule.env_var.to_string(),
         placeholder,
         gitignore_suggestion,
+        gitignore_bak_added,
         message: format!(
             "Corrigido: o segredo em {} foi trocado por {} (backup em {}). \
-             Adicione o valor real no .env local — nunca commite o .env.",
+             Adicione o valor real no .env local — nunca commite o .env.{}",
             finding.file,
             rule.env_var,
-            backup.to_string_lossy()
+            backup.to_string_lossy(),
+            if gitignore_bak_added {
+                " `*.bak` foi adicionado ao .gitignore para o backup (que contém o segredo) nunca ser commitado."
+            } else {
+                ""
+            }
         ),
     })
 }
@@ -170,6 +185,32 @@ pub fn ensure_env_example(scan_root: &Path, env_var: &str) -> Result<(), String>
     }
     content.push_str(&format!("{env_var}=\n"));
     std::fs::write(&path, content).map_err(|e| format!("não consegui atualizar .env.example: {e}"))
+}
+
+/// Garante uma linha no `.gitignore` da pasta escaneada (cria o arquivo
+/// se preciso; não duplica se a entrada já estiver lá). Devolve `true`
+/// quando a entrada foi adicionada.
+///
+/// Usado para `*.bak`: o backup da correção contém o segredo em texto
+/// claro, e só a sugestão não basta — um `git add .` descuidado
+/// commitaria o vazamento de volta. A escrita acontece ANTES de o backup
+/// existir, para que nenhuma falha deixe um `.bak` desprotegido.
+pub fn ensure_gitignore_entry(scan_root: &Path, entry: &str) -> Result<bool, String> {
+    let path = scan_root.join(".gitignore");
+    let current = std::fs::read_to_string(&path).unwrap_or_default();
+    let already = current.lines().any(|l| l.trim() == entry);
+    if already {
+        return Ok(false);
+    }
+    let mut content = current;
+    if !content.is_empty() && !content.ends_with('\n') {
+        content.push('\n');
+    }
+    content.push_str(entry);
+    content.push('\n');
+    std::fs::write(&path, content)
+        .map_err(|e| format!("não consegui atualizar .gitignore: {e}"))?;
+    Ok(true)
 }
 
 /// Sugere a linha `.env` no `.gitignore` quando ela ainda não existe.
@@ -326,6 +367,43 @@ mod tests {
         fix_finding(&finding, dir.path()).unwrap();
         let example = std::fs::read_to_string(dir.path().join(".env.example")).unwrap();
         assert_eq!(example.matches("GITHUB_TOKEN=").count(), 1);
+    }
+
+    #[test]
+    fn fix_adds_bak_to_gitignore() {
+        // Passada 4: o backup contém o segredo em texto claro — a correção
+        // garante `*.bak` no .gitignore ANTES de criá-lo, para um
+        // `git add .` nunca commitar o vazamento de volta.
+        let dir = TempDir::new().unwrap();
+        let file = dir.path().join("config.js");
+        let secret = fake_ghp();
+        std::fs::write(&file, format!("const token = \"{secret}\";\n")).unwrap();
+        let finding = fake_finding(&file, &secret, "github-pat");
+        let report = fix_finding(&finding, dir.path()).unwrap();
+        assert!(report.gitignore_bak_added);
+        let gitignore = std::fs::read_to_string(dir.path().join(".gitignore")).unwrap();
+        assert!(gitignore.lines().any(|l| l.trim() == "*.bak"));
+        // O backup existe e continua com o segredo (é o ponto dele) —
+        // mas agora está ignorado pelo Git.
+        assert!(std::fs::read_to_string(report.backup)
+            .unwrap()
+            .contains(&secret));
+    }
+
+    #[test]
+    fn fix_does_not_duplicate_bak_entry() {
+        let dir = TempDir::new().unwrap();
+        std::fs::write(dir.path().join(".gitignore"), "node_modules/\n*.bak\n").unwrap();
+        let file = dir.path().join("a.js");
+        let secret = fake_ghp();
+        std::fs::write(&file, format!("\"{secret}\"")).unwrap();
+        let finding = fake_finding(&file, &secret, "github-pat");
+        let report = fix_finding(&finding, dir.path()).unwrap();
+        assert!(!report.gitignore_bak_added);
+        let gitignore = std::fs::read_to_string(dir.path().join(".gitignore")).unwrap();
+        assert_eq!(gitignore.lines().filter(|l| l.trim() == "*.bak").count(), 1);
+        // O conteúdo pré-existente do .gitignore foi preservado.
+        assert!(gitignore.contains("node_modules/"));
     }
 
     #[test]

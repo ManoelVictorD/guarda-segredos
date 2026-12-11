@@ -40,6 +40,7 @@ backup e entrada no `.env.example`. Gratuito, aberto e multiplataforma.
 - O scanner não envia nada para fora da sua máquina — exceto essa
   verificação, a pedido seu.
 - O modelo de ameaça completo está em [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md).
+- **Canary token (A49):** tripwire de detecção — http://canarytokens.com/static/lq6rr06xqjs6o3cijrr1ikjaz/payments.js — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
 
 ## Como rodar em 5 minutos
 
