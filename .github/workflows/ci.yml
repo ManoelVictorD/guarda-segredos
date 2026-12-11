@@ -19,6 +19,9 @@ on:
 # declara só o que usa. `security-events: write` só onde há upload de SARIF
 # ao code scanning; `checks: write` só onde o cargo audit cria check run.
 
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Testes + lint (${{ matrix.os }})
