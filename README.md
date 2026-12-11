@@ -1,4 +1,3 @@
-HTTP 200 — file README.md (6646 bytes, sha b9c0fe5044475d5458ea4613a5007d9e075cac0d):
 # Guarda-Segredos
 
 [![CI](https://github.com/ManoelVictorD/guarda-segredos/actions/workflows/ci.yml/badge.svg)](https://github.com/ManoelVictorD/guarda-segredos/actions/workflows/ci.yml)
@@ -137,4 +136,5 @@ MIT — veja [LICENSE](LICENSE).
 
 [Manoel Victor Duarte](https://github.com/ManoelVictorD) — IA Aplicada, LGPD
 & Cybersecurity.
+
 

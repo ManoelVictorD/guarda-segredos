@@ -1,4 +1,3 @@
-HTTP 200 — file docs/THREAT-MODEL.md (12522 bytes, sha 1fbe883d577f65bee7b6cdc092d29189cde50c81):
 # Modelo de ameaça — guarda-segredos
 
 > Obrigatório neste projeto: o app lida com segredos de terceiros. O maior
@@ -181,4 +180,5 @@ HTTP 200 — file docs/THREAT-MODEL.md (12522 bytes, sha 1fbe883d577f65bee7b6cdc
   (fora do escopo da correção).
 - **Testes:** front-end 7 → 14 (7 vetores adversários novos); Rust +13
   vetores (validação pelo CI).
+
 
