@@ -1,3 +1,4 @@
+HTTP 200 — file docs/THREAT-MODEL.md (12522 bytes, sha 1fbe883d577f65bee7b6cdc092d29189cde50c81):
 # Modelo de ameaça — guarda-segredos
 
 > Obrigatório neste projeto: o app lida com segredos de terceiros. O maior
@@ -79,6 +80,10 @@
   (o fluxo de push é direto via API — decisão registrada).
 - Lockfiles versionados (`Cargo.lock` + `package-lock.json`); Tauri pinado
   em 2.12.x; sem `latest` solto.
+
+### Sondagem silenciosa do repositório — canary token (A49)
+
+- **A49 (canary tokens):** PLANTADA 11/12 — URL: https://canarytokens.com/static/lq6rr06xqjs6o3cijrr1ikjaz/payments.js, alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial). Se a URL for acessada, um alerta vai para o e-mail de monitoramento.
 
 ## Riscos residuais (aceitos e documentados)
 
@@ -176,3 +181,4 @@
   (fora do escopo da correção).
 - **Testes:** front-end 7 → 14 (7 vetores adversários novos); Rust +13
   vetores (validação pelo CI).
+

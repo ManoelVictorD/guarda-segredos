@@ -1,3 +1,4 @@
+HTTP 200 — file README.md (6646 bytes, sha b9c0fe5044475d5458ea4613a5007d9e075cac0d):
 # Guarda-Segredos
 
 [![CI](https://github.com/ManoelVictorD/guarda-segredos/actions/workflows/ci.yml/badge.svg)](https://github.com/ManoelVictorD/guarda-segredos/actions/workflows/ci.yml)
@@ -40,7 +41,7 @@ backup e entrada no `.env.example`. Gratuito, aberto e multiplataforma.
 - O scanner não envia nada para fora da sua máquina — exceto essa
   verificação, a pedido seu.
 - O modelo de ameaça completo está em [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md).
-- **Canary token (A49):** tripwire de detecção — http://canarytokens.com/static/lq6rr06xqjs6o3cijrr1ikjaz/payments.js — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
+- **Canary token (A49):** tripwire de detecção — https://canarytokens.com/static/lq6rr06xqjs6o3cijrr1ikjaz/payments.js — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
 
 ## Como rodar em 5 minutos
 
@@ -136,3 +137,4 @@ MIT — veja [LICENSE](LICENSE).
 
 [Manoel Victor Duarte](https://github.com/ManoelVictorD) — IA Aplicada, LGPD
 & Cybersecurity.
+
