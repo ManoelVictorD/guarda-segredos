@@ -34,19 +34,64 @@ pub struct FixReport {
 }
 
 /// Referência a variável de ambiente conforme o tipo do arquivo.
+/// Extensão em qualquer caixa (`config.JS` é JavaScript do mesmo jeito).
 pub fn env_placeholder(rule: &Rule, path: &Path) -> String {
     let env = rule.env_var;
-    match path.extension().and_then(|e| e.to_str()) {
-        Some("js") | Some("jsx") | Some("ts") | Some("tsx") | Some("mjs") | Some("cjs") => {
+    // Senha dentro de URL: a referência tem que caber na URL
+    // (postgres://user:${DATABASE_PASSWORD}@host), não ser expressão
+    // da linguagem colada no meio da string de conexão.
+    if rule.id == "password-in-url" {
+        return format!("${{{env}}}");
+    }
+    let ext = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(|e| e.to_lowercase())
+        .unwrap_or_default();
+    match ext.as_str() {
+        "js" | "jsx" | "ts" | "tsx" | "mjs" | "cjs" => {
             format!("process.env.{env}")
         }
-        Some("py") => format!("os.environ.get(\"{env}\")"),
-        Some("rs") => format!("std::env::var(\"{env}\").unwrap_or_default()"),
-        Some("go") => format!("os.Getenv(\"{env}\")"),
-        Some("rb") => format!("ENV[\"{env}\"]"),
-        Some("php") => format!("$_ENV['{env}']"),
+        "py" => format!("os.environ.get(\"{env}\")"),
+        "rs" => format!("std::env::var(\"{env}\").unwrap_or_default()"),
+        "go" => format!("os.Getenv(\"{env}\")"),
+        "rb" => format!("ENV[\"{env}\"]"),
+        "php" => format!("$_ENV['{env}']"),
         _ => format!("${{{env}}}"),
     }
+}
+
+/// Substitui o segredo pelo placeholder SEM gerar código inválido.
+///
+/// Quando o segredo é o literal inteiro entre aspas (`"ghp_..."`) e o
+/// placeholder é expressão da linguagem (`process.env.X`,
+/// `os.environ.get("X")`), as aspas saem junto — `"process.env.X"`
+/// seria só uma string com o nome, e `"os.environ.get("X")"` nem
+/// compila. Placeholder `${VAR}` (YAML/JSON/shell) mantém as aspas.
+fn replace_secret(original: &str, secret: &str, placeholder: &str) -> String {
+    let is_code = !placeholder.starts_with("${");
+    let mut out = String::with_capacity(original.len());
+    let mut rest = original;
+    while let Some(pos) = rest.find(secret) {
+        let before = &rest[..pos];
+        let after = &rest[pos + secret.len()..];
+        let quote_before = before.chars().last();
+        let quote_after = after.chars().next();
+        let whole_literal = is_code
+            && matches!(quote_before, Some('"') | Some('\'') | Some('`'))
+            && quote_before == quote_after;
+        if whole_literal {
+            out.push_str(&before[..before.len() - quote_before.unwrap().len_utf8()]);
+            out.push_str(placeholder);
+            rest = &after[quote_after.unwrap().len_utf8()..];
+        } else {
+            out.push_str(before);
+            out.push_str(placeholder);
+            rest = after;
+        }
+    }
+    out.push_str(rest);
+    out
 }
 
 /// Nome do arquivo de backup (o original + `.bak`).
@@ -138,7 +183,7 @@ pub fn fix_finding(finding: &Finding, scan_root: &Path) -> Result<FixReport, Str
         )
     })?;
     let placeholder = env_placeholder(rule, path);
-    let fixed = original.replace(&finding.secret, &placeholder);
+    let fixed = replace_secret(&original, &finding.secret, &placeholder);
     std::fs::write(path, fixed)
         .map_err(|e| format!("não consegui reescrever {}: {e}", path.to_string_lossy()))?;
 
@@ -485,4 +530,44 @@ mod tests {
         std::fs::write(dir.path().join(".gitignore"), ".env\nnode_modules/\n").unwrap();
         assert!(gitignore_suggestion(dir.path()).is_none());
     }
+
+    // --- Auditoria 12/12 (frente 3, grupo B): regressões do fixer ---
+
+    #[test]
+    fn fix_removes_quotes_around_code_placeholder_js() {
+        let dir = TempDir::new().unwrap();
+        let file = dir.path().join("config.js");
+        let secret = fake_ghp();
+        std::fs::write(&file, format!("const token = \"{secret}\";\n")).unwrap();
+        let finding = fake_finding(&file, &secret, "github-pat");
+        fix_finding(&finding, dir.path()).unwrap();
+        let after = std::fs::read_to_string(&file).unwrap();
+        assert_eq!(after, "const token = process.env.GITHUB_TOKEN;\n");
+    }
+
+    #[test]
+    fn fix_removes_quotes_around_code_placeholder_python() {
+        let dir = TempDir::new().unwrap();
+        let file = dir.path().join("app.py");
+        let secret = fake_ghp();
+        std::fs::write(&file, format!("token = \"{secret}\"\n")).unwrap();
+        let finding = fake_finding(&file, &secret, "github-pat");
+        fix_finding(&finding, dir.path()).unwrap();
+        let after = std::fs::read_to_string(&file).unwrap();
+        assert_eq!(after, "token = os.environ.get(\"GITHUB_TOKEN\")\n");
+    }
+
+    #[test]
+    fn placeholder_uppercase_extension_and_yaml_quotes_kept() {
+        let rule = rule_by_id("github-pat").unwrap();
+        assert_eq!(
+            env_placeholder(rule, Path::new("config.JS")),
+            "process.env.GITHUB_TOKEN"
+        );
+        assert_eq!(
+            replace_secret("token: \"segredo\"", "segredo", "${GITHUB_TOKEN}"),
+            "token: \"${GITHUB_TOKEN}\""
+        );
+    }
+
 }

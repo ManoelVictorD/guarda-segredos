@@ -27,3 +27,15 @@ describe("maskSecret (front-end — espelha masking.rs)", () => {
     }
   });
 });
+
+describe("maskSecret — regressões auditoria 12/12", () => {
+  it("segredo de 9 caracteres é mascarado por inteiro", () => {
+    expect(maskSecret("123456789")).toBe("••••••••");
+  });
+  it("segredo de 16 é inteiro; de 17 mostra só as bordas", () => {
+    expect(maskSecret("1234567890123456")).toBe("••••••••");
+    const masked = maskSecret("12345678901234567");
+    expect(masked.startsWith("1234")).toBe(true);
+    expect(masked.endsWith("4567")).toBe(true);
+  });
+});

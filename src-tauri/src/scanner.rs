@@ -52,7 +52,9 @@ pub enum FindingStatus {
 /// resposta Tauri, nenhum log e nenhum relatório exportado o contém.
 #[derive(Clone, Serialize)]
 pub struct Finding {
-    /// `arquivo:linha:regra` — estável entre varreduras do mesmo conteúdo.
+    /// `arquivo:linha:coluna:regra` — estável entre varreduras do mesmo
+    /// conteúdo. A coluna entra porque dois segredos da mesma regra na
+    /// mesma linha colidiam no id e um sumia do mapa de achados.
     pub id: String,
     pub file: String,
     pub line: usize,
@@ -84,7 +86,7 @@ impl Finding {
     ) -> Self {
         let file_str = file.to_string_lossy().to_string();
         Finding {
-            id: format!("{file_str}:{line}:{}", rule.id),
+            id: format!("{file_str}:{line}:{column}:{}", rule.id),
             file: file_str,
             line,
             column,
@@ -146,6 +148,9 @@ pub fn scan_line(file: &Path, line_no: usize, line: &str, commit: Option<&str>) 
             if claimed.iter().any(|(s, e)| start < *e && *s < end) {
                 continue;
             }
+            if rule.id == "generic-api-key" && is_placeholder_value(m.as_str()) {
+                continue;
+            }
             claimed.push((start, end));
             findings.push(Finding::new(
                 file,
@@ -158,6 +163,22 @@ pub fn scan_line(file: &Path, line_no: usize, line: &str, commit: Option<&str>) 
         }
     }
     findings
+}
+
+/// Valor atribuído que NÃO é segredo: referência a variável de
+/// ambiente (`process.env.X`, `os.environ.get(...)`, `${X}`) ou
+/// placeholder de documentação. A regra genérica casa a atribuição;
+/// este filtro evita acusar o próprio código já corrigido.
+fn is_placeholder_value(value: &str) -> bool {
+    let v = value.to_lowercase();
+    [
+        "process.env", "os.environ", "environ.get", "std::env", "os.getenv",
+        "getenv(", "env[", "${", "example", "exemplo", "placeholder",
+        "sua-chave", "sua_senha", "troque", "your-", "your_", "xxxx",
+        "changeme", "redacted", "<",
+    ]
+    .iter()
+    .any(|marker| v.contains(marker))
 }
 
 /// Pastas que nunca são varridas, mesmo sem `.gitignore` (ruído e lentidão:
@@ -272,16 +293,29 @@ pub fn scan_history(repo: &Path, max_commits: usize) -> Result<Vec<Finding>, His
     if Command::new("git").arg("--version").output().is_err() {
         return Err(HistoryError::GitMissing);
     }
+    // Repo varrido é entrada NÃO confiável: textconv/ext-diff/fsmonitor
+    // configurados no repo executariam comando arbitrário durante o
+    // `git log -p` (comprovado na auditoria 12/12). Tudo desligado, e
+    // GIT_DIR/GIT_WORK_TREE do ambiente não redirecionam a varredura.
     let output = Command::new("git")
         .args([
+            "-c",
+            "core.fsmonitor=",
+            "-c",
+            "core.pager=cat",
             "-C",
             &repo.to_string_lossy(),
             "log",
             "-p",
             "--no-merges",
+            "--no-textconv",
+            "--no-ext-diff",
             &format!("--max-count={max_commits}"),
             "--pretty=format:COMMIT:%H",
         ])
+        .env_remove("GIT_DIR")
+        .env_remove("GIT_WORK_TREE")
+        .env("GIT_CONFIG_NOSYSTEM", "1")
         .output()
         .map_err(|e| HistoryError::GitFailed(e.to_string()))?;
     if !output.status.success() {
@@ -484,4 +518,31 @@ index 111..222 100644
         let err = scan_directory(Path::new("/caminho/que/nao/existe")).unwrap_err();
         assert!(err.contains("não é uma pasta"));
     }
+
+    // --- Auditoria 12/12 (frente 3, grupo B): regressões do scanner ---
+
+    #[test]
+    fn two_findings_same_line_have_distinct_ids() {
+        let line = format!(
+            "a=\"ghp_{}\" b=\"ghp_{}\"",
+            "a".repeat(36),
+            "b".repeat(36)
+        );
+        let findings = scan_line(Path::new("f.js"), 1, &line, None);
+        assert_eq!(findings.len(), 2);
+        assert_ne!(findings[0].id, findings[1].id);
+    }
+
+    #[test]
+    fn generic_ignores_env_reference_and_placeholder() {
+        for line in [
+            "token = process.env.GITHUB_TOKEN",
+            "api_key = \"sua-chave-aqui-exemplo-123456\"",
+            "senha = \"troque-esta-senha-agora-mesmo\"",
+        ] {
+            let findings = scan_line(Path::new("a.js"), 1, line, None);
+            assert!(findings.is_empty(), "falso positivo em {line:?}: {findings:?}");
+        }
+    }
+
 }

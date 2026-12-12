@@ -15,12 +15,14 @@ describe("maskSecret adversário", () => {
     expect(hidesSecret("", maskSecret(""))).toBe(true);
   });
 
-  it("limite de 8/9 caracteres: 8 mascara tudo, 9 mostra as pontas", () => {
+  it("limite de 16/17 caracteres: até 16 mascara tudo, 17 mostra as pontas", () => {
+    // Auditoria 12/12: 4+4 de um segredo de 9 revelava 8 de 9.
     expect(maskSecret("12345678")).toBe("••••••••");
-    const nine = maskSecret("123456789");
-    expect(nine.startsWith("1234")).toBe(true);
-    expect(nine.endsWith("6789")).toBe(true);
-    expect(hidesSecret("123456789", nine)).toBe(true);
+    expect(maskSecret("123456789")).toBe("••••••••");
+    const seventeen = maskSecret("12345678901234567");
+    expect(seventeen.startsWith("1234")).toBe(true);
+    expect(seventeen.endsWith("4567")).toBe(true);
+    expect(hidesSecret("12345678901234567", seventeen)).toBe(true);
   });
 
   it("segredo com emoji não vaza (contagem por caractere, não byte)", () => {
@@ -33,8 +35,8 @@ describe("maskSecret adversário", () => {
   it("segredo muito longo (10 mil caracteres) não vaza nem estoura", () => {
     const secret = `sk_live_${"a".repeat(10000)}`;
     const masked = maskSecret(secret);
-    // O mascarado tem 1 caractere a mais que o segredo (o "…" separador).
-    expect(masked.length).toBe(secret.length + 1);
+    // Miolo fixo: o mascarado não revela nem o comprimento exato.
+    expect(masked.length).toBe(12);
     expect(hidesSecret(secret, masked)).toBe(true);
   });
 

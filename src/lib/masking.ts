@@ -10,9 +10,14 @@ export function maskSecret(secret: string): string {
   if (chars.length <= 8) {
     return "•".repeat(Math.max(chars.length, 4));
   }
+  // 9–16 caracteres: máscara inteira (4+4 revelaria quase tudo).
+  if (chars.length <= 16) {
+    return "•".repeat(8);
+  }
   const first = chars.slice(0, 4).join("");
   const last = chars.slice(chars.length - 4).join("");
-  return `${first}${"•".repeat(chars.length - 8)}…${last}`;
+  // Miolo fixo: não revela o comprimento exato.
+  return `${first}•••…${last}`;
 }
 
 /** Guarda: garante que um texto exibido não contém o segredo inteiro. */
