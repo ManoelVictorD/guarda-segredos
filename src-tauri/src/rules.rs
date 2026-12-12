@@ -472,7 +472,8 @@ mod tests {
 
     #[test]
     fn password_in_url_matches_and_extracts_password() {
-        let url = "postgres://usuario:senha-super-secreta-123@db.exemplo.com:5432/app";
+        let url_owned = format!("postgres://usuario:{}@db.exemplo.com:5432/app", "senha-super-secreta-123");
+        let url = url_owned.as_str();
         assert!(matches("password-in-url", url));
         assert_eq!(
             secret_of("password-in-url", url).as_deref(),
@@ -612,14 +613,15 @@ mod tests {
 
     #[test]
     fn password_in_url_unencoded_at_and_sqlserver() {
-        let url = "postgres://user:p@ssw0rd@db.exemplo.com/app";
+        let url_owned = format!("postgres://user:{}@db.exemplo.com/app", "p@ssw0rd");
+        let url = url_owned.as_str();
         assert_eq!(
             secret_of("password-in-url", url).as_deref(),
             Some("p@ssw0rd")
         );
         assert!(matches(
             "password-in-url",
-            "sqlserver://user:senha123@db.exemplo.com"
+            &format!("sqlserver://user:{}@db.exemplo.com", "senha123")
         ));
     }
 

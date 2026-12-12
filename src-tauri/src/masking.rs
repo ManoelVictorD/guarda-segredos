@@ -95,7 +95,7 @@ mod tests {
                 "2".repeat(13),
                 "A".repeat(22)
             ),
-            "postgres://usuario:senha-super-secreta-123@db.exemplo.com".to_string(),
+            format!("postgres://usuario:{}@db.exemplo.com", "senha-super-secreta-123"),
             format!(
                 "eyJ{}.eyJ{}.{}",
                 "a".repeat(10),
