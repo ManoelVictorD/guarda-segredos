@@ -472,7 +472,10 @@ mod tests {
 
     #[test]
     fn password_in_url_matches_and_extracts_password() {
-        let url_owned = format!("postgres://usuario:{}@db.exemplo.com:5432/app", "senha-super-secreta-123");
+        let url_owned = format!(
+            "postgres://usuario:{}@db.exemplo.com:5432/app",
+            "senha-super-secreta-123"
+        );
         let url = url_owned.as_str();
         assert!(matches("password-in-url", url));
         assert_eq!(
@@ -574,7 +577,10 @@ mod tests {
             Some(fine.as_str())
         );
         let slack = format!("xoxb-{}", "A".repeat(60));
-        assert_eq!(secret_of("slack-token", &slack).as_deref(), Some(slack.as_str()));
+        assert_eq!(
+            secret_of("slack-token", &slack).as_deref(),
+            Some(slack.as_str())
+        );
         let npm = format!("npm_{}", "a".repeat(40));
         assert_eq!(secret_of("npm-token", &npm).as_deref(), Some(npm.as_str()));
     }
@@ -642,5 +648,4 @@ mod tests {
         // Stripe (sk_live_) não é OpenAI (sk-).
         assert!(!matches("openai-api-key", &fake_stripe()));
     }
-
 }

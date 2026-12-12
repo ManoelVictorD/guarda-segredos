@@ -569,5 +569,4 @@ mod tests {
             "token: \"${GITHUB_TOKEN}\""
         );
     }
-
 }

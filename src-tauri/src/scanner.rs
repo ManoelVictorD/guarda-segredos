@@ -172,10 +172,26 @@ pub fn scan_line(file: &Path, line_no: usize, line: &str, commit: Option<&str>) 
 fn is_placeholder_value(value: &str) -> bool {
     let v = value.to_lowercase();
     [
-        "process.env", "os.environ", "environ.get", "std::env", "os.getenv",
-        "getenv(", "env[", "${", "example", "exemplo", "placeholder",
-        "sua-chave", "sua_senha", "troque", "your-", "your_", "xxxx",
-        "changeme", "redacted", "<",
+        "process.env",
+        "os.environ",
+        "environ.get",
+        "std::env",
+        "os.getenv",
+        "getenv(",
+        "env[",
+        "${",
+        "example",
+        "exemplo",
+        "placeholder",
+        "sua-chave",
+        "sua_senha",
+        "troque",
+        "your-",
+        "your_",
+        "xxxx",
+        "changeme",
+        "redacted",
+        "<",
     ]
     .iter()
     .any(|marker| v.contains(marker))
@@ -523,11 +539,7 @@ index 111..222 100644
 
     #[test]
     fn two_findings_same_line_have_distinct_ids() {
-        let line = format!(
-            "a=\"ghp_{}\" b=\"ghp_{}\"",
-            "a".repeat(36),
-            "b".repeat(36)
-        );
+        let line = format!("a=\"ghp_{}\" b=\"ghp_{}\"", "a".repeat(36), "b".repeat(36));
         let findings = scan_line(Path::new("f.js"), 1, &line, None);
         assert_eq!(findings.len(), 2);
         assert_ne!(findings[0].id, findings[1].id);
@@ -541,8 +553,10 @@ index 111..222 100644
             "senha = \"troque-esta-senha-agora-mesmo\"",
         ] {
             let findings = scan_line(Path::new("a.js"), 1, line, None);
-            assert!(findings.is_empty(), "falso positivo em {line:?}: {findings:?}");
+            assert!(
+                findings.is_empty(),
+                "falso positivo em {line:?}: {findings:?}"
+            );
         }
     }
-
 }

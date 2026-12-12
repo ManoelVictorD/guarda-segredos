@@ -95,7 +95,10 @@ mod tests {
                 "2".repeat(13),
                 "A".repeat(22)
             ),
-            format!("postgres://usuario:{}@db.exemplo.com", "senha-super-secreta-123"),
+            format!(
+                "postgres://usuario:{}@db.exemplo.com",
+                "senha-super-secreta-123"
+            ),
             format!(
                 "eyJ{}.eyJ{}.{}",
                 "a".repeat(10),
