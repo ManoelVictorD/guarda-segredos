@@ -8,9 +8,12 @@
       name="description"
       content="Guarda-Segredos — pegue a chave vazada antes do push. Escaneia pastas e histórico Git atrás de segredos, localmente."
     />
+    <!-- CSP via meta sem frame-ancestors (A39: diretiva só vale por
+         header e gera mensagem no console); a proteção de framing
+         fica no CSP do Tauri (src-tauri/tauri.conf.json). -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; img-src 'self' asset: https://asset.localhost; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+      content="default-src 'self'; img-src 'self' asset: https://asset.localhost; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <title>Guarda-Segredos</title>
   </head>
