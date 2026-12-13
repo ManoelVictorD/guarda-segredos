@@ -28,6 +28,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     strategy:
       fail-fast: false
       matrix:
@@ -90,6 +91,7 @@ jobs:
       contents: read
       checks: write # audit-check cria um check run com o resultado do cargo audit
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -118,6 +120,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -151,6 +154,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -171,6 +175,7 @@ jobs:
       contents: read
     needs: test
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     strategy:
       fail-fast: false
       matrix:
@@ -219,6 +224,7 @@ jobs:
       contents: read
       security-events: write # upload do SARIF ao code scanning
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -236,6 +242,7 @@ jobs:
   codeql:
     name: CodeQL (security-extended)
     runs-on: ubuntu-latest
+    timeout-minutes: 30 # CG-010: todo job tem timeout
     permissions:
       contents: read
       security-events: write
@@ -263,6 +270,7 @@ jobs:
       contents: read
       actions: read
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -286,6 +294,7 @@ jobs:
   lockfile:
     name: Verificar actions.lock
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       contents: read
     steps:
@@ -305,6 +314,7 @@ jobs:
   zizmor:
     name: Zizmor (auditoria de workflows)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       contents: read
     steps:
