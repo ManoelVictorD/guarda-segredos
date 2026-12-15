@@ -49,7 +49,7 @@ Pré-requisitos: [Rust](https://rustup.rs/) (estável) e [Node.js](https://nodej
 ```bash
 git clone https://github.com/ManoelVictorD/guarda-segredos.git
 cd guarda-segredos
-npm install
+npm ci
 npm run tauri dev        # abre o app em modo desenvolvimento
 ```
 

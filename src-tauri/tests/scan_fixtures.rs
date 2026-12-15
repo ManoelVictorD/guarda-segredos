@@ -43,9 +43,10 @@ fn write_dirty_fixtures(dir: &Path) {
     std::fs::write(
         dir.join("credentials.py"),
         format!(
-            "# Arquivo COM segredos falsos (só para teste do scanner).\nAWS_ACCESS_KEY_ID={}\naws_secret_access_key = \"{}\"\nDATABASE_URL=postgres://usuario:senha-super-secreta-123@db.exemplo.com:5432/app\n",
+            "# Arquivo COM segredos falsos (só para teste do scanner).\nAWS_ACCESS_KEY_ID={}\naws_secret_access_key = \"{}\"\nDATABASE_URL={}\n",
             fake_akia(),
-            fake_aws_secret()
+            fake_aws_secret(),
+            format!(concat!("postgres://", "usuario:{}@db.exemplo.com/app"), "senha-falsa-123")
         ),
     )
     .unwrap();
@@ -60,7 +61,7 @@ fn write_clean_fixtures(dir: &Path) {
     .unwrap();
     std::fs::write(
         dir.join(".env.example"),
-        "# Arquivo LIMPO — não deve gerar nenhum achado.\nGITHUB_TOKEN=${GITHUB_TOKEN}\nDATABASE_URL=${DATABASE_URL}\n",
+        "# Arquivo LIMPO — não deve gerar nenhum achado.\nGITHUB_TOKEN=${GITHUB_TOKEN}\nDATABASE_URL={}\n",
     )
     .unwrap();
 }

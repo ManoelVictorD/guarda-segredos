@@ -96,7 +96,7 @@ mod tests {
                 "A".repeat(22)
             ),
             format!(
-                "postgres://usuario:{}@db.exemplo.com",
+                concat!("postgres://", "usuario:{}@db.exemplo.com"),
                 "senha-super-secreta-123"
             ),
             format!(

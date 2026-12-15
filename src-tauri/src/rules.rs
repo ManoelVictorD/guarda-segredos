@@ -473,7 +473,7 @@ mod tests {
     #[test]
     fn password_in_url_matches_and_extracts_password() {
         let url_owned = format!(
-            "postgres://usuario:{}@db.exemplo.com:5432/app",
+            concat!("postgres://", "usuario:{}@db.exemplo.com:5432/app"),
             "senha-super-secreta-123"
         );
         let url = url_owned.as_str();
@@ -485,7 +485,7 @@ mod tests {
         // URL sem senha não casa.
         assert!(!matches(
             "password-in-url",
-            "https://usuario@exemplo.com/caminho"
+            concat!("https://", "usuario@exemplo.com/caminho")
         ));
         assert!(!matches("password-in-url", "https://exemplo.com/caminho"));
     }
@@ -619,7 +619,7 @@ mod tests {
 
     #[test]
     fn password_in_url_unencoded_at_and_sqlserver() {
-        let url_owned = format!("postgres://user:{}@db.exemplo.com/app", "p@ssw0rd");
+        let url_owned = format!(concat!("postgres://", "user:{}@db.exemplo.com/app"), "p@ssw0rd");
         let url = url_owned.as_str();
         assert_eq!(
             secret_of("password-in-url", url).as_deref(),
@@ -627,7 +627,7 @@ mod tests {
         );
         assert!(matches(
             "password-in-url",
-            &format!("sqlserver://user:{}@db.exemplo.com", "senha123")
+            &format!(concat!("sqlserver://", "user:{}@db.exemplo.com"), "senha123")
         ));
     }
 

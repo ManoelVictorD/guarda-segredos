@@ -38,7 +38,7 @@ pub struct FixReport {
 pub fn env_placeholder(rule: &Rule, path: &Path) -> String {
     let env = rule.env_var;
     // Senha dentro de URL: a referência tem que caber na URL
-    // (postgres://user:${DATABASE_PASSWORD}@host), não ser expressão
+    // (URL de conexão com ${DATABASE_PASSWORD} no lugar da senha), não ser expressão
     // da linguagem colada no meio da string de conexão.
     if rule.id == "password-in-url" {
         return format!("${{{env}}}");

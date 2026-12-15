@@ -21,12 +21,14 @@ pub const VERIFY_TIMEOUT: Duration = Duration::from_secs(5);
 /// Classifica o status HTTP da verificação do GitHub.
 ///
 /// * 2xx = a chave funciona (viva);
-/// * 401/403 = o GitHub rejeitou a chave (morta/revogada);
+/// * 401 = o GitHub rejeitou a chave (morta/revogada);
+/// * 403 = não dá para afirmar (rate limit também é 403 — auditoria
+///   15/12/2026: chave viva limitada não pode ser reportada como morta);
 /// * qualquer outra coisa = não dá para afirmar (rede, rate limit, 5xx).
 pub fn classify_status(code: u16) -> LiveStatus {
     match code {
         200..=299 => LiveStatus::Alive,
-        401 | 403 => LiveStatus::Dead,
+        401 => LiveStatus::Dead,
         _ => LiveStatus::Unknown,
     }
 }
@@ -38,6 +40,8 @@ pub fn classify_status(code: u16) -> LiveStatus {
 pub fn verify_github_token(token: &str) -> LiveStatus {
     let client = match reqwest::blocking::Client::builder()
         .timeout(VERIFY_TIMEOUT)
+        // Redirect nunca seguido: o Authorization não vaza para outro host.
+        .redirect(reqwest::redirect::Policy::none())
         .user_agent("guarda-segredos/1.0")
         .build()
     {
@@ -61,9 +65,10 @@ mod tests {
     }
 
     #[test]
-    fn classify_401_and_403_are_dead() {
+    fn classify_401_is_dead_and_403_is_unknown() {
         assert_eq!(classify_status(401), LiveStatus::Dead);
-        assert_eq!(classify_status(403), LiveStatus::Dead);
+        // 403 também é rate limit: não afirmar morte (15/12/2026).
+        assert_eq!(classify_status(403), LiveStatus::Unknown);
     }
 
     #[test]
