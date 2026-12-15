@@ -14,7 +14,7 @@ Scanner desktop (Tauri) de segredos em código: varre pastas e histórico
 Git por linha, casa regras de detecção (GitHub PAT, AWS, Stripe, Slack,
 JWT, chave privada, senha em URL, genérico), mascara o segredo (só
 prefixo…sufixo chega à interface) e verifica se a chave GitHub está viva
-(HTTP 200 = viva, 401/403 = morta, resto = desconhecido).
+(HTTP 2xx = viva, 401 = morta, 403/resto = desconhecido — 403 também é rate limit).
 
 ## Vetores tentados e resultado
 
@@ -31,7 +31,7 @@ prefixo…sufixo chega à interface) e verifica se a chave GitHub está viva
 | 9 | Mascaramento de 4 formatos de segredo (GitHub, AWS, Stripe, 100 chars) | `mask_secret` (Rust) | ✅ CORRETO — o mascarado nunca contém o segredo |
 | 10 | Segredo com emoji no meio | `mask_secret` (Rust) | ✅ CORRETO — contagem por caractere, não por byte |
 | 11 | Segredo vazio e de 1 caractere | `mask_secret` (Rust) | ✅ CORRETO — 4 bullets |
-| 12 | Classificação de status HTTP (200/204 viva, 401/403 morta, 429/5xx/404 desconhecida) | `classify_status` (Rust) | ✅ CORRETO — 429 e 5xx nunca matam uma chave que pode estar viva |
+| 12 | Classificação de status HTTP (200/204 viva, 401 morta, 403/429/5xx/404 desconhecida) | `classify_status` (Rust) | ✅ CORRETO — 429 e 5xx nunca matam uma chave que pode estar viva |
 | 13 | Achado mascarado não contém o segredo | `Finding.masked` (Rust) | ✅ CORRETO |
 | 14 | Segredo vazio e de 1 caractere | `maskSecret` (front-end) | ✅ CORRETO — 4 bullets |
 | 15 | Limite 8/9 caracteres (8 mascara tudo, 9 mostra as pontas) | `maskSecret` (front-end) | ✅ CORRETO |

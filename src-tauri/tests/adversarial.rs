@@ -119,7 +119,9 @@ fn classificacao_de_status_http() {
     assert_eq!(classify_status(200), LiveStatus::Alive);
     assert_eq!(classify_status(204), LiveStatus::Alive);
     assert_eq!(classify_status(401), LiveStatus::Dead);
-    assert_eq!(classify_status(403), LiveStatus::Dead);
+    // 403 também é rate limit no GitHub — não afirma morte (auditoria
+    // 15/12/2026, mesma regra do teste unitário em verifier.rs).
+    assert_eq!(classify_status(403), LiveStatus::Unknown);
     // 429 (rate limit) e 5xx não afirmam nada — nunca classificam como
     // morta uma chave que pode estar viva (evita apagar segredo válido).
     assert_eq!(classify_status(429), LiveStatus::Unknown);

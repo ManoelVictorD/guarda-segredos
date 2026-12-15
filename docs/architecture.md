@@ -63,7 +63,7 @@ O front nunca recebe o segredo inteiro: o campo `secret` do Rust é
 | `rules.rs` | Catálogo de 14 regras (regex + metadados: provedor, severidade, `env_var`, `live_check`, `fixable`); testes positivo/negativo por regra |
 | `masking.rs` | `mask_secret`: 4 primeiros + `•` + 4 últimos; segredo ≤ 8 chars é mascarado por inteiro |
 | `scanner.rs` | `scan_directory` (crate `ignore`: respeita `.gitignore`; pula `target/`, `node_modules/`, binários, > 1 MiB; paralelo com `rayon`) e `scan_history` (`git log -p`, parser de diff com nº de linha e commit) |
-| `verifier.rs` | `verify_github_token`: `GET api.github.com/user`, timeout 5 s; `classify_status` (2xx viva, 401/403 morta) |
+| `verifier.rs` | `verify_github_token`: `GET api.github.com/user`, timeout 5 s; `classify_status` (2xx viva, 401 morta, 403 desconhecida — rate limit) |
 | `fixer.rs` | `fix_finding` (backup `.bak`, placeholder por tipo de arquivo, `.env.example`, sugestão de `.gitignore`) e `install_pre_commit_hook` |
 | `cli.rs` | Modo CLI `guarda-segredos scan --path … [--history]` — o que o hook executa; saída 0 limpo / 1 achado / 2 erro |
 | `main.rs` | Comandos Tauri + estado em memória + modo CLI |
