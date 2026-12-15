@@ -46,7 +46,7 @@ fn write_dirty_fixtures(dir: &Path) {
             "# Arquivo COM segredos falsos (só para teste do scanner).\nAWS_ACCESS_KEY_ID={}\naws_secret_access_key = \"{}\"\nDATABASE_URL={}\n",
             fake_akia(),
             fake_aws_secret(),
-            format!(concat!("postgres://", "usuario:{}@db.exemplo.com/app"), "senha-falsa-123")
+            format_args!(concat!("postgres://", "usuario:{}@db.exemplo.com/app"), "senha-falsa-123")
         ),
     )
     .unwrap();
