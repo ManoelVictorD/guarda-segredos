@@ -619,7 +619,10 @@ mod tests {
 
     #[test]
     fn password_in_url_unencoded_at_and_sqlserver() {
-        let url_owned = format!(concat!("postgres://", "user:{}@db.exemplo.com/app"), "p@ssw0rd");
+        let url_owned = format!(
+            concat!("postgres://", "user:{}@db.exemplo.com/app"),
+            "p@ssw0rd"
+        );
         let url = url_owned.as_str();
         assert_eq!(
             secret_of("password-in-url", url).as_deref(),
@@ -627,7 +630,10 @@ mod tests {
         );
         assert!(matches(
             "password-in-url",
-            &format!(concat!("sqlserver://", "user:{}@db.exemplo.com"), "senha123")
+            &format!(
+                concat!("sqlserver://", "user:{}@db.exemplo.com"),
+                "senha123"
+            )
         ));
     }
 
