@@ -26,4 +26,19 @@ Arquétipo: cofre/terminal de varredura — preto, verde-lima, prompt de termina
 | AUD-06 | PASSA | suíte rodada: 19/19 testes (mascaramento, adversário, tabela de achados); varredura local sem rede, verificação ao vivo só por clique |
 | AUD-07 | PASSA | ponta a ponta front↔núcleo Tauri coberto nos testes de componente e adversário; fluxo de erro (pasta inválida, achado de histórico) com orientação na tela |
 | AUD-08 | PASSA | referências aplicadas: catálogos OWASP/ASVS/CWE no THREAT-MODEL, padrão de scanners de segredo (gitleaks como referência de regras/mascaramento), hook pre-commit como decisão de produto |
-| AUD-09 | NÃO PASSA — aguardando cético independente | segunda verificação por agente diferente do construtor ainda não executada nesta passada; quem corrigiu não se autoaprova |
+| AUD-09 | PASSA | cético independente tentou refutar cada PASSA AUD-01..08 com captura, axe, grep e suíte próprios — detalhe na seção AUD-09 abaixo |
+
+## AUD-09 — cético independente (segunda verificação)
+
+Independência: quem assina esta seção não construiu, não auditou (AUD-01..08) nem corrigiu este repositório nesta passada. Método: tarball do HEAD remoto baixado para diretório próprio, fonte viva conferida ANTES de ler os vereditos — captura própria desktop/tablet/mobile com console/overflow e screenshots olhados, axe próprio, grep de innerHTML e suíte rodada — e só depois confronto com cada veredito AUD-01..08. Folhas de contato desktop+mobile da passada olhadas pelo cético procurando gêmeo/arquétipo repetido não apontado: nenhum gêmeo entre os 7 nem contra o restante da folha.
+
+Tentativas de refutação:
+- AUD-01 cofre-terminal preto/verde-limão × gas-seguro dark: metáfora, grade e comandos distintos — sem gêmeo.
+- AUD-02/05 captura própria 3 viewports (build servido): overflowX=0, zero sobreposição/corte, console zero nos 3 viewports.
+- AUD-04 axe próprio: 0 violações; o CSP bloqueou a injeção do axe na primeira tentativa do cético (bypass só na medição) — confirma o declarado.
+- AUD-05 innerHTML: grep próprio, nenhum; segredo mascarado na tela conferida.
+- AUD-06/07 suíte rodada pelo cético: 19/19 verdes — bate com o declarado.
+
+Nenhuma refutação prosperou: cada PASSA AUD-01..08 se sustenta na evidência própria do cético.
+
+AUD-09 guarda-segredos: PASSA — nenhum PASSA AUD-01..08 refutado.
