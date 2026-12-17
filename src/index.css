@@ -25,7 +25,7 @@
   --line-strong: #404040;
   --ink: #fafafa;
   --muted: #a3a3a3;
-  --faint: #737373;
+  --faint: #a3a3a3; /* AUD-04: #737373 sobre #171717 = 3,78:1; #a3a3a3 = 7,11:1 */
   --lime: #a3e635;
   --lime-soft: #d9f99d;
   --lime-deep: #65a30d;
