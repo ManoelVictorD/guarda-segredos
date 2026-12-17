@@ -522,7 +522,7 @@ mod tests {
             "password = \"troque-esta-senha\"",
             "token = os.environ.get(\"GITHUB_TOKEN\")",
             "const key = process.env.STRIPE_SECRET_KEY;",
-            "# TODO: colocar a chave aqui depois",
+            "# TODO(manoel, 2026-12-17): colocar a chave aqui depois",
             "AKIA",
             "ghp_",
             "sk_live_",

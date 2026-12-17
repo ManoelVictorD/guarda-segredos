@@ -157,7 +157,7 @@ export default function App() {
   }, []);
 
   return (
-    <main className="app">
+    <main className="app" aria-busy={scanning}>
       <header>
         <div className="brand">
           <span className="vault-mark" aria-hidden="true" />
@@ -206,9 +206,9 @@ export default function App() {
             Exportar relatório (JSON)
           </button>
         </div>
-        <p className="term-line" aria-live="polite">
+        <p className="term-line" role="status" aria-live="polite">
           {scanning
-            ? `escaneando ${path.trim() || "…"}`
+            ? `carregando — escaneando ${path.trim() || "…"}`
             : findings.length > 0
               ? `varredura concluída — ${findings.length} achado(s)`
               : "aguardando pasta — digite o caminho e escaneie"}
