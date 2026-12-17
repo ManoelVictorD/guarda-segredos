@@ -175,7 +175,7 @@ jobs:
       contents: read
     needs: test
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15 # CG-010: todo job tem timeout
+    timeout-minutes: 35 # build Tauri macOS sob carga (cancelado a 15 em 17/12/2026)
     strategy:
       fail-fast: false
       matrix:
