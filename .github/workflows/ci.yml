@@ -14,6 +14,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 # Permissões mínimas por job (nada de permissão ampla no topo): cada job
 # declara só o que usa. `security-events: write` só onde há upload de SARIF
@@ -71,7 +74,7 @@ jobs:
         run: cargo test --manifest-path src-tauri/Cargo.toml
 
       - name: Instalar dependências (npm)
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Lint (front-end)
         run: npm run lint
@@ -206,7 +209,7 @@ jobs:
           workspaces: src-tauri
 
       - name: Instalar dependências (npm)
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Build Tauri (instaladores .deb/.msi/.dmg)
         run: npm run tauri -- build
@@ -346,7 +349,7 @@ jobs:
         with:
           node-version: 24.24.0
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - name: Confirmar Chrome pré-instalado no runner
         run: |
           command -v google-chrome || command -v chromium || command -v chromium-browser || { echo "Chrome/Chromium não encontrado no runner"; exit 1; }
@@ -374,7 +377,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24.24.0
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run build
       - name: Confirmar Chrome pré-instalado no runner
         run: |

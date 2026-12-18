@@ -13,6 +13,9 @@ on:
   schedule:
     - cron: '0 6 * * 1' # semanal, segundas 06:00 UTC
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions: read-all
 
