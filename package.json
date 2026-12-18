@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "@tauri-apps/api": "2.13.0",
-    "react": "19.2.1",
+    "react": "19.3.1",
     "react-dom": "19.2.1"
   },
   "description": "Pegue a chave vazada antes do push — escaneia pastas e histórico Git, verifica se a chave está viva e corrige em 1 clique. Desktop (Tauri).",
@@ -12,7 +12,7 @@
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.0",
     "@types/node": "24.10.1",
-    "@types/react": "19.2.7",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "5.1.2",
     "@vitest/coverage-v8": "5.1.2",
