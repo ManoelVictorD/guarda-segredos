@@ -23,14 +23,13 @@ pub fn mask_secret(secret: &str) -> String {
     format!("{first}•••…{last}")
 }
 
-/// Contexto seguro para log e mensagem de falha: só índice do caso e
-/// comprimentos. O valor do segredo e o valor mascarado nunca entram,
-/// porque mensagem de falha também é log (alertas CodeQL 6, 7 e 8 de
-/// rust/cleartext-logging, auditoria de 19/12/2026).
-pub fn safe_log_context(case: usize, secret_len: usize, masked_len: usize) -> String {
-    format!(
-        "caso {case}, segredo com {secret_len} caracteres, mascarado com {masked_len} caracteres"
-    )
+/// Contexto seguro para log e mensagem de falha: só o índice do caso.
+/// Nem o valor do segredo/mascarado nem os comprimentos entram: o
+/// comprimento também é dado derivado do segredo (alertas CodeQL 9, 10
+/// e 11 de rust/cleartext-logging, abertos pela primeira análise Rust
+/// em 19/12/2026; os 6, 7 e 8 eram o valor interpolado).
+pub fn safe_log_context(case: usize) -> String {
+    format!("caso {case}")
 }
 
 /// Verifica que a saída mascarada não contém o segredo inteiro. Usado nos
@@ -118,7 +117,7 @@ mod tests {
         ];
         for (case, secret) in secrets.iter().enumerate() {
             let masked = mask_secret(secret);
-            let context = safe_log_context(case, secret.chars().count(), masked.chars().count());
+            let context = safe_log_context(case);
             assert!(
                 masked_hides_secret(secret, &masked),
                 "o segredo vazou no mascaramento ({context})"
@@ -136,11 +135,11 @@ mod tests {
         // a mensagem de falha interpolava o segredo e o mascarado.
         let secret = format!("ghp_{}", "z".repeat(36));
         let masked = mask_secret(&secret);
-        let context = safe_log_context(3, secret.chars().count(), masked.chars().count());
+        let context = safe_log_context(3);
         assert!(!context.contains(&secret));
         assert!(!context.contains(&masked));
         assert!(context.contains("caso 3"));
-        assert!(context.contains("40 caracteres"));
+        assert!(!context.contains("40"));
     }
 
     #[test]

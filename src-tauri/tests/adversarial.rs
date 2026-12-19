@@ -104,7 +104,7 @@ fn mascaramento_nunca_devolve_o_segredo_inteiro() {
     .enumerate()
     {
         let masked = mask_secret(secret);
-        let context = safe_log_context(case, secret.chars().count(), masked.chars().count());
+        let context = safe_log_context(case);
         assert!(masked_hides_secret(secret, &masked), "vazou ({context})");
         assert!(!masked.contains(secret.as_str()));
     }

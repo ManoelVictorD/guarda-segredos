@@ -72,3 +72,6 @@ desativado e falha a corrigir na mesma passada, nunca estado aceito.
 Adendo ONDA G3 (mesma passada): CodeQL Rust nao suporta build-mode
 autobuild (erro fatal no init); corrigido para build-mode none,
 mantidas libs do Tauri e toolchain estavel condicionais.
+Primeira analise Rust abriu alertas 9, 10 e 11 (rust/cleartext-logging):
+o comprimento do segredo no contexto de log tambem e dado derivado;
+safe_log_context passa a levar so o indice do caso, com regressao.
