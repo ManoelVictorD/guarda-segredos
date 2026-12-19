@@ -465,7 +465,8 @@ mod tests {
         let json = serde_json::to_string(&findings[0]).unwrap();
         assert!(
             !json.contains(&secret),
-            "o segredo vazou na serialização: {json}"
+            "o segredo vazou na serialização com {} caracteres",
+            json.chars().count()
         );
         assert!(json.contains("sk_l"));
         assert!(json.contains("masked"));
@@ -480,7 +481,8 @@ mod tests {
         let debug = format!("{:?}", findings[0]);
         assert!(
             !debug.contains(&secret),
-            "o segredo vazou na saída Debug: {debug}"
+            "o segredo vazou na saída Debug com {} caracteres",
+            debug.chars().count()
         );
         assert!(debug.contains("<redacted>"));
     }
@@ -555,7 +557,9 @@ index 111..222 100644
             let findings = scan_line(Path::new("a.js"), 1, line, None);
             assert!(
                 findings.is_empty(),
-                "falso positivo em {line:?}: {findings:?}"
+                "falso positivo em linha com {} caracteres: {} achados",
+                line.chars().count(),
+                findings.len()
             );
         }
     }

@@ -23,6 +23,16 @@ pub fn mask_secret(secret: &str) -> String {
     format!("{first}•••…{last}")
 }
 
+/// Contexto seguro para log e mensagem de falha: só índice do caso e
+/// comprimentos. O valor do segredo e o valor mascarado nunca entram,
+/// porque mensagem de falha também é log (alertas CodeQL 6, 7 e 8 de
+/// rust/cleartext-logging, auditoria de 19/12/2026).
+pub fn safe_log_context(case: usize, secret_len: usize, masked_len: usize) -> String {
+    format!(
+        "caso {case}, segredo com {secret_len} caracteres, mascarado com {masked_len} caracteres"
+    )
+}
+
 /// Verifica que a saída mascarada não contém o segredo inteiro. Usado nos
 /// testes e como guarda antes de serializar qualquer achado.
 pub fn masked_hides_secret(secret: &str, masked: &str) -> bool {
@@ -106,17 +116,31 @@ mod tests {
                 "c".repeat(10)
             ),
         ];
-        for secret in secrets {
-            let masked = mask_secret(&secret);
+        for (case, secret) in secrets.iter().enumerate() {
+            let masked = mask_secret(secret);
+            let context = safe_log_context(case, secret.chars().count(), masked.chars().count());
             assert!(
-                masked_hides_secret(&secret, &masked),
-                "o segredo {secret} vazou no mascaramento: {masked}"
+                masked_hides_secret(secret, &masked),
+                "o segredo vazou no mascaramento ({context})"
             );
             assert!(
                 masked.chars().count() < secret.chars().count() + 8,
-                "mascaramento longo demais: {masked}"
+                "mascaramento longo demais ({context})"
             );
         }
+    }
+
+    #[test]
+    fn regressao_contexto_de_log_nunca_contem_segredo_nem_mascarado() {
+        // Regressão dos alertas CodeQL 6, 7 e 8 (rust/cleartext-logging):
+        // a mensagem de falha interpolava o segredo e o mascarado.
+        let secret = format!("ghp_{}", "z".repeat(36));
+        let masked = mask_secret(&secret);
+        let context = safe_log_context(3, secret.chars().count(), masked.chars().count());
+        assert!(!context.contains(&secret));
+        assert!(!context.contains(&masked));
+        assert!(context.contains("caso 3"));
+        assert!(context.contains("40 caracteres"));
     }
 
     #[test]

@@ -4,7 +4,7 @@
 //! Os segredos aqui são FALSOS, gerados no teste — nunca tokens reais.
 //! Executa com: `cargo test --manifest-path src-tauri/Cargo.toml`
 
-use guarda_segredos::masking::{mask_secret, masked_hides_secret};
+use guarda_segredos::masking::{mask_secret, masked_hides_secret, safe_log_context};
 use guarda_segredos::scanner::{scan_line, LiveStatus};
 use guarda_segredos::verifier::classify_status;
 use std::path::Path;
@@ -26,7 +26,11 @@ fn github_pat_detectado_em_varios_formatos() {
         format!("api_key = \"{}\"", fake_ghp()),
         format!("Authorization: Bearer {}", fake_ghp()),
     ] {
-        assert!(!findings_for(&line).is_empty(), "não detectou: {line}");
+        assert!(
+            !findings_for(&line).is_empty(),
+            "não detectou segredo em linha com {} caracteres",
+            line.chars().count()
+        );
     }
 }
 
@@ -51,7 +55,11 @@ fn placeholders_nao_geram_falso_positivo() {
         "password = \"troque-esta-senha\"",
         "const token = process.env.GITHUB_TOKEN;",
     ] {
-        assert!(findings_for(line).is_empty(), "falso positivo: {line}");
+        assert!(
+            findings_for(line).is_empty(),
+            "falso positivo em linha com {} caracteres",
+            line.chars().count()
+        );
     }
 }
 
@@ -86,15 +94,19 @@ fn linha_muito_longa_com_segredo_no_fim_e_detectada() {
 
 #[test]
 fn mascaramento_nunca_devolve_o_segredo_inteiro() {
-    for secret in [
+    for (case, secret) in [
         fake_ghp(),
         format!("AKIA{}", "A".repeat(16)),
         format!("sk_live_{}", "a".repeat(24)),
         "x".repeat(100),
-    ] {
-        let masked = mask_secret(&secret);
-        assert!(masked_hides_secret(&secret, &masked), "vazou: {secret}");
-        assert!(!masked.contains(&secret));
+    ]
+    .iter()
+    .enumerate()
+    {
+        let masked = mask_secret(secret);
+        let context = safe_log_context(case, secret.chars().count(), masked.chars().count());
+        assert!(masked_hides_secret(secret, &masked), "vazou ({context})");
+        assert!(!masked.contains(secret.as_str()));
     }
 }
 

@@ -139,7 +139,11 @@ fn scanner_finds_secrets_in_dirty_fixtures() {
     for f in &findings {
         assert!(!f.masked.contains(&f.secret));
         let json = serde_json::to_string(f).unwrap();
-        assert!(!json.contains(&f.secret), "segredo vazou no JSON: {json}");
+        assert!(
+            !json.contains(&f.secret),
+            "segredo vazou no JSON com {} caracteres",
+            json.chars().count()
+        );
     }
 }
 
@@ -150,7 +154,8 @@ fn scanner_finds_zero_false_positives_in_clean_fixtures() {
     let findings = scan_directory(dir.path()).unwrap();
     assert!(
         findings.is_empty(),
-        "falsos positivos nos fixtures limpos: {findings:#?}"
+        "falsos positivos nos fixtures limpos: {} achados",
+        findings.len()
     );
 }
 
@@ -188,7 +193,8 @@ fn scanner_skips_node_modules_and_target() {
     let findings = scan_directory(root).unwrap();
     assert!(
         findings.is_empty(),
-        "pastas de dependências/build não deveriam ser varridas: {findings:#?}"
+        "pastas de dependências/build não deveriam ser varridas: {} achados",
+        findings.len()
     );
 }
 
@@ -200,7 +206,7 @@ fn history_scan_finds_secret_in_commit() {
     }
     let repo = fixture_repo_with_history();
     let findings = scan_history(repo.path(), DEFAULT_MAX_COMMITS).unwrap();
-    assert_eq!(findings.len(), 1, "achados: {findings:#?}");
+    assert_eq!(findings.len(), 1, "achados: {}", findings.len());
     assert_eq!(findings[0].rule_id, "github-pat");
     assert!(findings[0].commit.is_some());
     assert_eq!(findings[0].file, "config.js");

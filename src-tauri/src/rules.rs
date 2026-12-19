@@ -532,8 +532,9 @@ mod tests {
             for (rule, re) in COMPILED_RULES.iter() {
                 assert!(
                     !re.is_match(line),
-                    "falso positivo: regra {} casou com {line:?}",
-                    rule.id
+                    "falso positivo: regra {} casou com linha de {} caracteres",
+                    rule.id,
+                    line.chars().count()
                 );
             }
         }
