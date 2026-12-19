@@ -258,13 +258,14 @@ jobs:
           - language: javascript-typescript
             build-mode: none
           - language: rust
-            build-mode: autobuild
+            build-mode: none
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       # Queries estendidas (security-extended) em JS/TS e Rust,
-      # categoria propria por linguagem; Rust com autobuild.
+      # categoria propria por linguagem; Rust com build-mode none
+      # (autobuild nao e suportado para Rust) e toolchain do Tauri.
       - name: Inicializar CodeQL (queries estendidas)
         uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
