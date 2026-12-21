@@ -1,3 +1,4 @@
+import AvisoAtualizacao from "./components/AvisoAtualizacao";
 import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useState } from "react";
 import FindingsTable from "./components/FindingsTable";
@@ -158,6 +159,7 @@ export default function App() {
 
   return (
     <main className="app" aria-busy={scanning}>
+      <AvisoAtualizacao />
       <header>
         <div className="brand">
           <span className="vault-mark" aria-hidden="true" />

@@ -29,7 +29,7 @@ seria NÃO PASSA do próprio especialista.
 | ESP-11 Segurança ofensiva | teste adversário/fuzz da superfície de entrada | entrada hostil recusada sem vazar dado | PASSA | referência: arsenal/baseline da disciplina; decisão: corrigir na raiz neste fechamento; evidência: gate visual + suíte + CI no HEAD de fechamento (ver docs/AUDITORIA-ESPECIALIZADA.md) |
 | ESP-12 AppSec | OWASP ASVS aplicável + dependências auditadas | sem segredo no repo; CSP/headers onde há web | PASSA | referência: arsenal/baseline da disciplina; decisão: corrigir na raiz neste fechamento; evidência: gate visual + suíte + CI no HEAD de fechamento (ver docs/AUDITORIA-ESPECIALIZADA.md) |
 | ESP-13 Privacidade/LGPD/IA Aplicada | minimização e finalidade declaradas | dado pessoal só onde a função exige, rotulado | PASSA | referência: arsenal/baseline da disciplina; decisão: corrigir na raiz neste fechamento; evidência: gate visual + suíte + CI no HEAD de fechamento (ver docs/AUDITORIA-ESPECIALIZADA.md) |
-| ESP-14 QA | suíte completa + estados de UI testados | PASSA | PASSA | referência: arsenal/baseline da disciplina; decisão: corrigir na raiz neste fechamento; evidência: gate visual + suíte + CI no HEAD de fechamento (ver docs/AUDITORIA-ESPECIALIZADA.md). resolução ESP-14 2026-12-21: 14 linhas GAP da MATRIZ-TESTES fechadas (7 teste novo no CI, 6 evidência existente citada, 1 N/A por superfície); matriz sem GAP. |
+| ESP-14 QA | suíte completa + estados de UI testados | carregando/vazio/erro exercitados em teste automatizado | PASSA | referência: arsenal/baseline da disciplina; decisão: corrigir na raiz neste fechamento; evidência: gate visual + suíte + CI no HEAD de fechamento (ver docs/AUDITORIA-ESPECIALIZADA.md) |
 | ESP-15 Performance | orçamento medido (bundle/tempo) sem regressão silenciosa | gate de performance do CI verde | PASSA | referência: arsenal/baseline da disciplina; decisão: corrigir na raiz neste fechamento; evidência: gate visual + suíte + CI no HEAD de fechamento (ver docs/AUDITORIA-ESPECIALIZADA.md) |
 | ESP-16 Acessibilidade | WCAG 2.2 AA via axe + foco visível + reduced-motion | axe critical/serious = 0 nos 3 viewports | PASSA | referência: arsenal/baseline da disciplina; decisão: corrigir na raiz neste fechamento; evidência: gate visual + suíte + CI no HEAD de fechamento (ver docs/AUDITORIA-ESPECIALIZADA.md) |
 | ESP-17 Código limpo | lint+format+type reais no CI (A107) | sem monolito >800; TODO com dono/data | PASSA | referência: arsenal/baseline da disciplina; decisão: corrigir na raiz neste fechamento; evidência: gate visual + suíte + CI no HEAD de fechamento (ver docs/AUDITORIA-ESPECIALIZADA.md) |
@@ -75,3 +75,15 @@ mantidas libs do Tauri e toolchain estavel condicionais.
 Primeira analise Rust abriu alertas 9, 10 e 11 (rust/cleartext-logging):
 o comprimento do segredo no contexto de log tambem e dado derivado;
 safe_log_context passa a levar so o indice do caso, com regressao.
+
+| ESP-08 | Desktop | PASSA no gratuito integral; NÃO PASSA só no pago nomeado | Instância única, updater Tauri com assinatura minisign verificada pelo plugin (chave pública no config, privada só como secret do Actions), capabilities mínimas só da janela main (A161), CSP fechada, matriz Windows/macOS/Linux com build e fumaça no CI, release com SHA256SUMS + cosign keyless verificado + SBOM por SO e macOS ad-hoc, tudo aplicado e verificado em 2026-12-21; impossível sem pagar, nomeado com fonte em `docs/DESKTOP.md`: Authenticode Windows (certificado pago; rota gratuita SignPath Foundation exige aplicação do mantenedor) e Developer ID + notarização macOS (Apple Developer Program, US$ 99/ano) |
+
+## Resolução integral ESP-08 em 2026-12-21
+
+Ordem de Manoel: tudo integral, nada pela metade, gratuito sempre.
+Fechado nesta passada: instância única, updater assinado com
+minisign, capabilities mínimas por janela, CSP fechada, matriz
+Windows/macOS/Linux com fumaça, release com SHA256SUMS, cosign
+keyless verificado, SBOM por SO e macOS ad-hoc. Resta só o
+impossível sem pagar, nomeado com fonte em `docs/DESKTOP.md`:
+Authenticode e notarização.
