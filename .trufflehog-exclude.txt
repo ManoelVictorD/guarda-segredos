@@ -1,0 +1,16 @@
+# Exclusão cirúrgica do TruffleHog (baseline A42/v2.23) — 21/12/2026.
+# O scan agendado de histórico completo achou 4 URIs placeholder com
+# userinfo em fixtures de teste do próprio scanner (host de exemplo
+# db.exemplo.com, verified=0, unverified=4 no run 50789190713):
+# src-tauri/src/rules.rs e src-tauri/src/masking.rs (literal no commit
+# 4f9e0e9, removido do HEAD em 47dc10f) e src-tauri/tests/scan_fixtures.rs
+# (literal no commit 3c6a663, removido do HEAD em 472e0d5). Não é segredo
+# real; reescrever o histórico público é decisão nomeada do Manoel,
+# nunca enfraquecer o detector.
+# Só estes três arquivos saem do TruffleHog; o Gitleaks segue cobrindo o
+# repositório inteiro (histórico completo, sem allowlist), e o HEAD não
+# tem mais o literal (montado em pedaços + regressão
+# tests/sem-uri-userinfo-literal.test.ts).
+src-tauri/src/rules\.rs
+src-tauri/src/masking\.rs
+src-tauri/tests/scan_fixtures\.rs
