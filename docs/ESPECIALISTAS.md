@@ -85,3 +85,7 @@ Windows/macOS/Linux com fumaça, release com SHA256SUMS, cosign
 keyless verificado, SBOM por SO e macOS ad-hoc. Resta só o
 impossível sem pagar, nomeado com fonte em `docs/DESKTOP.md`:
 Authenticode e notarização.
+
+## ESP-20 Observabilidade e incidente: veredito 2026-12-23
+
+Reprovado e corrigido na mesma passada (frente RUNBOOK-A, 2026-12-23 16:30 -03): o `docs/RUNBOOK.md` era texto genérico idêntico entre repositórios (408 bytes, 4 itens), sem subida, saúde, comandos nem contatos do próprio serviço. Reescrito específico da stack real de `guarda-segredos` (3640 bytes) com sintomas, diagnóstico com comandos reais do repositório, mitigação, rollback, escalação e contato, subida, verificação de saúde e limiares do SLO vigente. Veredito após correção: PASSA, pendente apenas a conferência de CI do commit desta passada.
