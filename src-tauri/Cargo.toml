@@ -23,7 +23,7 @@ path = "src/main.rs"
 # não consegue fechar o alerta do glib (GHSA-wrw7-89jp-8q8g), porque o
 # gtk 0.18 trava o glib em 0.18.5 e o gtk 0.18 não tem sucessor que
 # aceite glib >= 0.20.0.
-tauri-build = { version = "=2.8.0", features = [] }
+tauri-build = { version = "=2.8.1", features = [] }
 
 [dependencies]
 tauri = { version = "=2.13.0", features = [] }
