@@ -89,3 +89,16 @@ Authenticode e notarização.
 ## ESP-20 Observabilidade e incidente: veredito 2026-12-23
 
 Reprovado e corrigido na mesma passada (frente RUNBOOK-A, 2026-12-23 16:30 -03): o `docs/RUNBOOK.md` era texto genérico idêntico entre repositórios (408 bytes, 4 itens), sem subida, saúde, comandos nem contatos do próprio serviço. Reescrito específico da stack real de `guarda-segredos` (3640 bytes) com sintomas, diagnóstico com comandos reais do repositório, mitigação, rollback, escalação e contato, subida, verificação de saúde e limiares do SLO vigente. Veredito após correção: PASSA, pendente apenas a conferência de CI do commit desta passada.
+
+## Passada ESP-08 a ESP-14 em 2026-12-27 (baseline A183)
+
+Vereditos amarrados ao HEAD base `7d86982b42acbfc26be72a252f637bee5be406d2` e aplicados no commit
+desta passada, um dono por repositório, sem exceção escondida.
+
+- ESP-08 desktop: N/A nomeado. O desktop é Tauri em Rust, não Electron: não há fuse RunAsNode nem variável `ELECTRON_RUN_AS_NODE` para ignorar; a superfície real é o binário Tauri e suas capacidades declaradas.
+- ESP-09 IoT: N/A nomeado. Sem firmware, sensor ou aparelho; o produto escaneia pastas e histórico Git na máquina de quem desenvolve.
+- ESP-10 cloud e SRE: PASSA. A verificação de chave viva é cliente da API do GitHub e ganhou freio adaptativo em Rust (`src-tauri/src/verifier.rs`, janela de 10 minutos, fator 2): sob 403 ou 429 repetidos, a chamada seguinte é recusada localmente sem rede e devolve o veredito honesto de não afirmar.
+- ESP-11 ofensiva: N/A nomeado. Sem WebSocket em código ou dependência; interface e núcleo Rust conversam por IPC do Tauri, e a única saída é HTTPS para a API do GitHub com consentimento.
+- ESP-12 defensiva: PASSA. PW.8 decidido antes: partição da máscara do segredo e testes do freio em Rust, porque revisão não prova fronteira de comprimento nem recusa local; CI com vitest, cargo test, lint e typecheck executou, sem achado aberto.
+- ESP-13 privacidade: PASSA. Programa do art. 50 no `PRIVACY.md` sobre o fluxo real: segredo encontrado, mascaramento, correção com backup e verificação só com clique.
+- ESP-14 QA: PASSA. `tests/particao-equivalencia-esp14.test.ts` exerce 6 de 6 partições do comprimento do segredo, incluindo vazio e unicode.

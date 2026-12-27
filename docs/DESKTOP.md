@@ -61,3 +61,7 @@ certificado pago está nomeado no fim, com a fonte, sem fingimento.
   Program, US$ 99 por ano (fonte oficial:
   https://developer.apple.com/programs/enroll/ ). Sem isso não há
   notarização; vale a assinatura ad-hoc acima.
+
+## Sem superfície Electron (ESP-08, A183), 2026-12-27
+
+Este desktop é Tauri: não existe processo Electron, fuse `runAsNode` ou variável `ELECTRON_RUN_AS_NODE` no binário entregue, então a prática do fuse é N/A por superfície inexistente, não por dispensa. A superfície equivalente aqui é a capacidade declarada do Tauri e o IPC entre interface e núcleo Rust, tratados nas seções anteriores deste documento.
