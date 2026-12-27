@@ -102,3 +102,19 @@ desta passada, um dono por repositório, sem exceção escondida.
 - ESP-12 defensiva: PASSA. PW.8 decidido antes: partição da máscara do segredo e testes do freio em Rust, porque revisão não prova fronteira de comprimento nem recusa local; CI com vitest, cargo test, lint e typecheck executou, sem achado aberto.
 - ESP-13 privacidade: PASSA. Programa do art. 50 no `PRIVACY.md` sobre o fluxo real: segredo encontrado, mascaramento, correção com backup e verificação só com clique.
 - ESP-14 QA: PASSA. `tests/particao-equivalencia-esp14.test.ts` exerce 6 de 6 partições do comprimento do segredo, incluindo vazio e unicode.
+
+Correção pós-cético da mesma passada, em 2026-12-27: a verificação
+cética reprovou o CI deste repositório no job Auditoria de
+dependências, porque o `tauri-plugin-single-instance` 2.5.5, o mais
+novo, exigia zbus na linha 5.x no Linux, atingida pelo
+RUSTSEC-2026-0724 (GHSA-pw6x-mf6v-82h4), corrigido só em zbus 6.9.0
+ou acima. Correção aplicada sem enfraquecer gate nenhum e sem
+remover a instância única: fork vendorizado do plugin 2.5.5 em
+`src-tauri/vendor/tauri-plugin-single-instance`, ligado por
+`[patch.crates-io]` na mesma versão, com a exigência de zbus
+trocada para 6.9 e o código Linux adaptado à API assíncrona do
+zbus 6 via `zbus::block_on`. Nome D-Bus, callback de desminimizar e
+focar a janela e comportamento da segunda abertura idênticos;
+Windows e macOS intactos; licença Apache-2.0 OR MIT do plugin
+preservada no vendor. O `Cargo.lock` final traz zbus 6.9.0 e nenhum
+zbus 5.x, e o `cargo audit` local fecha limpo.

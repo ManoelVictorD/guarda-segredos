@@ -1,0 +1,65 @@
+# Fork vendorizado do tauri-plugin-single-instance 2.5.5 (crates.io),
+# ligado por [patch.crates-io] no Cargo.toml do guarda-segredos.
+# Motivo: a versao 2.5.5, a mais nova do plugin, exige zbus ^5.9 no
+# Linux, e a linha 5.x do zbus carrega o RUSTSEC-2026-0724
+# (GHSA-pw6x-mf6v-82h4), corrigido so em zbus 6.9.0 ou acima.
+# Mudancas em relacao ao original: exigencia do zbus trocada para
+# 6.9 e codigo Linux (src/platform_impl/linux.rs e
+# tests/dbus_errors.rs) adaptado a API assincrona do zbus 6 via
+# zbus::block_on, sem mudanca de comportamento, nome D-Bus ou
+# callback. Windows e macOS intactos. Licenca original preservada:
+# Apache-2.0 OR MIT (LICENSE_MIT, LICENSE_APACHE-2.0, LICENSE.spdx).
+[package]
+name = "tauri-plugin-single-instance"
+version = "2.5.5"
+description = "Ensure a single instance of your tauri app is running."
+authors = ["Tauri Programme within The Commons Conservancy"]
+license = "Apache-2.0 OR MIT"
+edition = "2024"
+rust-version = "1.90"
+repository = "https://github.com/tauri-apps/plugins-workspace"
+exclude = ["/banner.png", "/examples"]
+
+[package.metadata.platforms.support]
+windows = { level = "full", notes = "" }
+linux = { level = "full", notes = "" }
+macos = { level = "full", notes = "" }
+android = { level = "none", notes = "" }
+ios = { level = "none", notes = "" }
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2.12", default-features = false }
+tracing = "0.1"
+thiserror = "2"
+tauri-plugin-deep-link = { version = "2.6.3", optional = true }
+semver = { version = "1", optional = true }
+tokio = { version = "1", features = ["net"] }
+
+[dev-dependencies]
+tauri = { version = "2.12", default-features = false, features = ["test"] }
+
+[target.'cfg(target_os = "windows")'.dependencies.windows-sys]
+version = "0.61"
+features = [
+  "Win32_System_Threading",
+  "Win32_System_DataExchange",
+  "Win32_Foundation",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_Security",
+  "Win32_System_LibraryLoader",
+  "Win32_Graphics_Gdi",
+]
+
+[target.'cfg(target_os = "windows")'.dev-dependencies.windows-sys]
+version = "0.61"
+features = ["Win32_UI_WindowsAndMessaging"]
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Unica troca de exigencia do fork: era zbus ^5.9 no original.
+zbus = "6.9"
+
+[features]
+semver = ["dep:semver"]
+deep-link = ["dep:tauri-plugin-deep-link"]

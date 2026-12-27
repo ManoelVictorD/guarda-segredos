@@ -45,3 +45,13 @@ tempfile = "3"
 [profile.release]
 lto = true
 codegen-units = 1
+
+# Correcao pos-cetico ESP-08 a ESP-14 (2026-12-27): o plugin 2.5.5,
+# o mais novo, exige zbus ^5.9 no Linux e a linha 5.x carrega o
+# RUSTSEC-2026-0724 (GHSA-pw6x-mf6v-82h4), corrigido so em zbus
+# 6.9.0 ou acima. Fork vendorizado do plugin, mesma versao 2.5.5,
+# com zbus 6.9 e o codigo Linux adaptado via zbus::block_on;
+# comportamento, nome D-Bus e callback identicos, Windows e macOS
+# intactos. Licenca Apache-2.0 OR MIT preservada no vendor.
+[patch.crates-io]
+tauri-plugin-single-instance = { path = "vendor/tauri-plugin-single-instance" }
