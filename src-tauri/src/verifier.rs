@@ -51,7 +51,11 @@ pub const FATOR_FREIO: u32 = 2;
 
 impl FreioVerificacao {
     pub fn novo(agora: Instant) -> Self {
-        Self { inicio: agora, tentados: 0, aceitos: 0 }
+        Self {
+            inicio: agora,
+            tentados: 0,
+            aceitos: 0,
+        }
     }
 
     fn rolar(&mut self, agora: Instant) {
