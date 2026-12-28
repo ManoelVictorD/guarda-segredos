@@ -118,3 +118,25 @@ focar a janela e comportamento da segunda abertura idênticos;
 Windows e macOS intactos; licença Apache-2.0 OR MIT do plugin
 preservada no vendor. O `Cargo.lock` final traz zbus 6.9.0 e nenhum
 zbus 5.x, e o `cargo audit` local fecha limpo.
+
+## ESP-15 a ESP-21, 2026-12-28
+
+- ESP-15 imagem responsiva: N/A nomeado. A tela de varredura nao
+  exibe imagem raster de conteudo; achados sao lista, selo e texto.
+- ESP-16 titulo de pagina: PASSA aplicado. O titulo era so o nome
+  do produto e virou titulo descritivo da chave vazada achada antes
+  do push, vista unica do aplicativo.
+- ESP-17 excecao capturada: PASSA aplicado. Varredura executada: a
+  espera de seletor da verificacao visual que engolia a falha passou
+  a registrar aviso nomeado com o seletor que faltou.
+- ESP-18 variavel de ambiente: PASSA. .env.example novo documenta
+  QA, raiz ESP-14, ferramentas visuais e o token descartavel do
+  teste ao vivo, sem valor real; nomes de segredo que aparecem nas
+  regras de deteccao sao padrao procurado, nao variavel lida.
+- ESP-19 revisao de dependencia: PASSA conferido no workflow
+  dependency-review.yml, pull request, SHA completo e
+  fail-on-severity high.
+- ESP-20 alerta acionavel: PASSA. Criterio no docs/SLO.md para
+  segredo vivo ainda impedivel antes do push.
+- ESP-21 esquema de dados de modelo: N/A nomeado. Sem treino nem
+  inferencia; deteccao e regra, entropia e verificacao de chave.

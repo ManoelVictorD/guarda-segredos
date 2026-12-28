@@ -115,7 +115,7 @@ try {
     await page.goto(url, { waitUntil: "load", timeout: 30000 });
     await page.waitForFunction(() => document.body && document.body.textContent.trim().length > 20, { timeout: 15000 });
     await page.waitForTimeout(cfg.settleMs ?? 800);
-    if (cfg.aguardarSeletor) await page.waitForSelector(cfg.aguardarSeletor, { timeout: 15000 }).catch(() => undefined);
+    if (cfg.aguardarSeletor) await page.waitForSelector(cfg.aguardarSeletor, { timeout: 15000 }).catch((e) => console.error(`visual-check: seletor ${cfg.aguardarSeletor} nao apareceu:`, e.message));
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     if (overflow > 1) { console.error(`FALHOU ${vp.nome}: overflow horizontal de ${overflow}px`); falhas++; }
